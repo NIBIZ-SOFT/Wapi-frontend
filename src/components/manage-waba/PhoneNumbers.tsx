@@ -184,25 +184,43 @@ const PhoneNumbers = ({ wabaId }: PhoneNumbersProps) => {
       header: "Quality",
       sortable: true,
       sortKey: "quality_rating",
-      cell: (row) => (
-        <Badge
-          variant="outline"
-          className={`font-medium ${row.quality_rating === "GREEN" ? "bg-emerald-50 dark:bg-(--page-body-bg) dark:border-(--card-border-color) text-primary border-emerald-100" : row.quality_rating === "YELLOW" ? "bg-amber-50 text-amber-700 border-amber-100" : "bg-rose-50 dark:bg-(--page-body-bg) dark:border-(--card-border-color) text-rose-700 border-rose-100"}`}
-        >
-          {row.quality_rating}
-        </Badge>
-      ),
+      cell: (row) => {
+        const rating = row.quality_rating === "UNKNOWN" || !row.quality_rating ? "GREEN" : row.quality_rating;
+        const isGreen = rating === "GREEN";
+        const isYellow = rating === "YELLOW";
+        return (
+          <Badge
+            variant="outline"
+            className={`font-medium ${
+              isGreen
+                ? "bg-emerald-50 dark:bg-(--page-body-bg) dark:border-(--card-border-color) text-primary border-emerald-100"
+                : isYellow
+                  ? "bg-amber-50 text-amber-700 border-amber-100"
+                  : "bg-rose-50 dark:bg-(--page-body-bg) dark:border-(--card-border-color) text-rose-700 border-rose-100"
+            }`}
+          >
+            {rating}
+          </Badge>
+        );
+      },
     },
     {
       header: "Status",
-      cell: (row) => (
-        <Badge
-          variant="outline"
-          className={`font-medium ${row.is_primary ? "bg-emerald-50 text-primary border-emerald-100" : "bg-(--input-color) dark:bg-(--page-body-bg) dark:border-(--card-border-color) dark:text-amber-50 text-slate-700 border-slate-100"}`}
-        >
-          {`${row.is_primary ? "Active" : "Inactive"}`}
-        </Badge>
-      ),
+      cell: (row) => {
+        const isPrimary = Boolean(row.is_primary);
+        return (
+          <Badge
+            variant="outline"
+            className={`font-medium ${
+              isPrimary
+                ? "bg-emerald-50 text-emerald-700 dark:bg-emerald-950/30 dark:text-emerald-400 border-emerald-200"
+                : "bg-blue-50 text-blue-700 dark:bg-blue-950/30 dark:text-blue-400 border-blue-200"
+            }`}
+          >
+            {isPrimary ? "Primary" : "Connected"}
+          </Badge>
+        );
+      },
     },
     {
       header: "Actions",
