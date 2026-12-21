@@ -33,7 +33,13 @@ const CallAgentForm: React.FC<CallAgentFormProps> = ({ agent, onSave, isLoading 
       prompt: Yup.string().required(t("system_prompt_required", "System prompt is required")),
     }),
     voice_config: Yup.object().shape({
-      api_key: Yup.string().required(t("voice_api_key_required", "Voice API Key is required")),
+      stt_provider: Yup.string(),
+      tts_provider: Yup.string(),
+      api_key: Yup.string().when(["stt_provider", "tts_provider"], {
+        is: (stt: string, tts: string) => stt !== "google" || tts !== "google",
+        then: (schema) => schema.required(t("voice_api_key_required", "Voice API Key is required for selected provider")),
+        otherwise: (schema) => schema.notRequired(),
+      }),
     }),
   }), [t]);
 
@@ -50,16 +56,17 @@ const CallAgentForm: React.FC<CallAgentFormProps> = ({ agent, onSave, isLoading 
       name: agent?.name || "",
       welcome_message: agent?.welcome_message || "",
       ai_config: {
-        model_id: agent?.ai_config?.model_id || "gemini-2.5-flash-lite",
+        model_id: agent?.ai_config?.model_id || "gemini-4-live",
         api_key: agent?.ai_config?.api_key || "",
         prompt: agent?.ai_config?.prompt || "",
         training_url: agent?.ai_config?.training_url || "",
         include_concise_instruction: agent?.ai_config?.include_concise_instruction ?? true,
       },
       voice_config: {
-        stt_provider: agent?.voice_config?.stt_provider || "elevenlabs",
-        tts_provider: agent?.voice_config?.tts_provider || "elevenlabs",
+        stt_provider: agent?.voice_config?.stt_provider || "google",
+        tts_provider: agent?.voice_config?.tts_provider || "google",
         api_key: agent?.voice_config?.api_key || "",
+        voice_id: agent?.voice_config?.voice_id || "Kore",
       },
       recording_config: {
         enable_agent_recording: agent?.recording_config?.enable_agent_recording ?? true,
