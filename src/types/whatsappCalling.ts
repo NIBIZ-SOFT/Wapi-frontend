@@ -26,6 +26,24 @@ export interface WhatsappCallAgent {
     trigger_keywords: string[];
     farewell_message: string;
   };
+  sip_config?: {
+    enabled: boolean;
+    sip_host: string;
+    sip_port: number;
+    transport: "TCP" | "UDP" | "TLS";
+    sip_username: string;
+    sip_password: string;
+    inbound_number: string;
+    ai_extension: string;
+    transfer_extensions: Array<{
+      name: string;
+      target_type: "extension" | "phone";
+      target: string;
+      keywords: string[];
+      transfer_message: string;
+      is_active: boolean;
+    }>;
+  };
   available_functions: CallAgentFunction[];
   is_active: boolean;
   contacts_ids?: string[];
