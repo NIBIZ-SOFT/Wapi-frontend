@@ -44,7 +44,21 @@ const CallLogDetailModal = ({ isOpen, onClose, callLogId, type }: CallLogDetailM
 
     if (type === "recording") {
       const recordings = log.recordings || { user: [], agent: [] };
-      const hasRecordings = (recordings.user?.length || 0) + (recordings.agent?.length || 0) > 0;
+      const hasRecordings =
+        Boolean(log.recording_url) ||
+        (recordings.user?.length || 0) + (recordings.agent?.length || 0) > 0;
+
+      const resolveAudioSrc = (url: string) =>
+        url?.startsWith("http") ? url : `${ImageBaseUrl}${url}`;
+      const getAudioMime = (url: string) => {
+        if (!url) return undefined;
+        const lower = url.toLowerCase();
+        if (lower.endsWith(".webm")) return "audio/webm";
+        if (lower.endsWith(".ogg")) return "audio/ogg";
+        if (lower.endsWith(".m4a")) return "audio/mp4";
+        if (lower.endsWith(".wav")) return "audio/wav";
+        return "audio/mpeg";
+      };
 
       if (!hasRecordings) {
         return (
@@ -62,13 +76,13 @@ const CallLogDetailModal = ({ isOpen, onClose, callLogId, type }: CallLogDetailM
             <div className="p-4 bg-primary/5 rounded-xl border border-primary/10 space-y-3">
               <div className="flex items-center justify-between">
                 <span className="text-xs font-bold text-primary uppercase tracking-wider">Full Call Recording</span>
-                <Button variant="ghost" size="sm" className="h-8 text-primary hover:bg-primary/10" onClick={() => window.open(log.recording_url, "_blank")}>
+                <Button variant="ghost" size="sm" className="h-8 text-primary hover:bg-primary/10" onClick={() => window.open(resolveAudioSrc(log.recording_url), "_blank")}>
                   <Download className="w-4 h-4 mr-2" />
                   Download
                 </Button>
               </div>
-              <audio controls className="w-full h-10">
-                <source src={ImageBaseUrl + log.recording_url} type="audio/mpeg" />
+              <audio controls className="w-full h-10" src={resolveAudioSrc(log.recording_url)}>
+                <source src={resolveAudioSrc(log.recording_url)} type={getAudioMime(log.recording_url)} />
                 Your browser does not support the audio element.
               </audio>
             </div>
@@ -85,8 +99,8 @@ const CallLogDetailModal = ({ isOpen, onClose, callLogId, type }: CallLogDetailM
                 {recordings.user.map((url: string, index: number) => (
                   <div key={`user-${index}`} className="flex items-center gap-4 p-3 bg-slate-50 rounded-lg border border-slate-100">
                     <span className="text-xs font-medium text-slate-500 w-12 shrink-0">Clip {index + 1}</span>
-                    <audio controls className="flex-1 h-8">
-                      <source src={ImageBaseUrl + url} type="audio/mpeg" />
+                    <audio controls className="flex-1 h-8" src={resolveAudioSrc(url)}>
+                      <source src={resolveAudioSrc(url)} type={getAudioMime(url)} />
                     </audio>
                   </div>
                 ))}
@@ -105,8 +119,8 @@ const CallLogDetailModal = ({ isOpen, onClose, callLogId, type }: CallLogDetailM
                 {recordings.agent.map((url: string, index: number) => (
                   <div key={`agent-${index}`} className="flex items-center gap-4 p-3 bg-slate-50 rounded-lg border border-slate-100">
                     <span className="text-xs font-medium text-slate-500 w-12 shrink-0">Clip {index + 1}</span>
-                    <audio controls className="flex-1 h-8">
-                      <source src={ImageBaseUrl + url} type="audio/mpeg" />
+                    <audio controls className="flex-1 h-8" src={resolveAudioSrc(url)}>
+                      <source src={resolveAudioSrc(url)} type={getAudioMime(url)} />
                     </audio>
                   </div>
                 ))}

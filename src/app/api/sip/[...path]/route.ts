@@ -16,19 +16,26 @@ async function proxySipRequest(
     const targetUrl = `${PUBLIC_API_URL}/sip/${subPath}${queryString ? `?${queryString}` : ""}`;
 
     const workspaceId = request.headers.get("x-workspace-id");
+    const contentType = request.headers.get("content-type") || "";
+    const isMultipart = contentType.includes("multipart/form-data");
+    const hasBody = !["GET", "HEAD"].includes(request.method);
+
     const headers: Record<string, string> = {
-      "Content-Type": "application/json",
+      ...(isMultipart ? {} : { "Content-Type": "application/json" }),
       ...(token ? { Authorization: `Bearer ${token}` } : {}),
       ...(workspaceId ? { "x-workspace-id": workspaceId } : {}),
     };
 
-    const hasBody = !["GET", "HEAD"].includes(request.method);
-    const bodyText = hasBody ? await request.text() : undefined;
+    const body = hasBody
+      ? isMultipart
+        ? await request.formData()
+        : await request.text()
+      : undefined;
 
     const response = await fetch(targetUrl, {
       method: request.method,
       headers,
-      ...(hasBody && bodyText ? { body: bodyText } : {}),
+      ...(hasBody && body ? { body } : {}),
     });
 
     const data = await response.json();
