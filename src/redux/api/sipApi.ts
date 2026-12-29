@@ -46,6 +46,13 @@ export const sipApi = baseApi.injectEndpoints({
         body,
       }),
     }),
+    hangupSipCall: builder.mutation<any, { room_name: string }>({
+      query: (body) => ({
+        url: "/sip/hangup",
+        method: "POST",
+        body,
+      }),
+    }),
   }),
 });
 
@@ -57,4 +64,5 @@ export const {
   useGetSipStatusQuery,
   useGetActiveSipExtensionQuery,
   useStartWebSipCallMutation,
+  useHangupSipCallMutation,
 } = sipApi;
