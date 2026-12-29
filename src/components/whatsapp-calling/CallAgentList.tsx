@@ -13,7 +13,7 @@ import { DataTable } from "@/src/shared/DataTable";
 import { Column } from "@/src/types/shared";
 import { WhatsappCallAgent } from "@/src/types/whatsappCalling";
 import { formatDate } from "@/src/utils";
-import { Bot, Edit2, History, Mic, Settings2, Trash2, UserPlus } from "lucide-react";
+import { Bot, Edit2, History, Mic, Server, Settings2, Trash2, UserPlus } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -213,12 +213,20 @@ const CallAgentList = () => {
         addLabel={t("create_call_assistant", "Create Call Assistant")}
         addPermission="create.whatsapp_calling"
         rightContent={
-          <Can permission="update.whatsapp_calling">
-            <Button variant="outline" onClick={() => setIsSettingsOpen(true)} className="flex items-center gap-2.5 px-4.5! py-5 bg-white dark:bg-(--card-color) border-slate-200 dark:border-(--card-border-color) h-12 rounded-lg font-bold transition-all active:scale-95 group shadow-sm text-slate-700 dark:text-gray-300 hover:bg-slate-50 dark:hover:bg-(--table-hover)">
-              <Settings2 className="w-5 h-5 transition-transform group-hover:rotate-45" />
-              <span className="inline">{t("call_settings_btn", "Call Settings")}</span>
-            </Button>
-          </Can>
+          <div className="flex items-center gap-2">
+            <Can permission="update.whatsapp_calling">
+              <Button variant="outline" onClick={() => router.push(ROUTES.AICallSip)} className="flex items-center gap-2 px-4! py-5 bg-white dark:bg-(--card-color) border-slate-200 dark:border-(--card-border-color) h-12 rounded-lg font-bold transition-all active:scale-95 group shadow-sm text-slate-700 dark:text-gray-300 hover:bg-slate-50 dark:hover:bg-(--table-hover)">
+                <Server className="w-4 h-4 text-primary" />
+                <span className="inline">SIP / PBX</span>
+              </Button>
+            </Can>
+            <Can permission="update.whatsapp_calling">
+              <Button variant="outline" onClick={() => setIsSettingsOpen(true)} className="flex items-center gap-2.5 px-4.5! py-5 bg-white dark:bg-(--card-color) border-slate-200 dark:border-(--card-border-color) h-12 rounded-lg font-bold transition-all active:scale-95 group shadow-sm text-slate-700 dark:text-gray-300 hover:bg-slate-50 dark:hover:bg-(--table-hover)">
+                <Settings2 className="w-5 h-5 transition-transform group-hover:rotate-45" />
+                <span className="inline">{t("call_settings_btn", "Call Settings")}</span>
+              </Button>
+            </Can>
+          </div>
         }
         deletePermission="delete.whatsapp_calling"
         isLoading={isLoading}

@@ -1,0 +1,45 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
+import { baseApi } from "./baseApi";
+
+export const sipApi = baseApi.injectEndpoints({
+  endpoints: (builder) => ({
+    getSipConfig: builder.query<any, string | void>({
+      query: (workspaceId) => ({
+        url: "/sip/config",
+        params: workspaceId ? { workspace_id: workspaceId } : undefined,
+      }),
+    }),
+    updateSipConfig: builder.mutation<any, any>({
+      query: (body) => ({
+        url: "/sip/config",
+        method: "PUT",
+        body,
+      }),
+    }),
+    syncSipTrunk: builder.mutation<any, { workspace_id?: string | null } | void>({
+      query: (body) => ({
+        url: "/sip/sync",
+        method: "POST",
+        body: body || {},
+      }),
+    }),
+    outboundSipCall: builder.mutation<any, { to_number: string; contact_name?: string; workspace_id?: string | null }>({
+      query: (body) => ({
+        url: "/sip/outbound",
+        method: "POST",
+        body,
+      }),
+    }),
+    getSipStatus: builder.query<any, void>({
+      query: () => "/sip/status",
+    }),
+  }),
+});
+
+export const {
+  useGetSipConfigQuery,
+  useUpdateSipConfigMutation,
+  useSyncSipTrunkMutation,
+  useOutboundSipCallMutation,
+  useGetSipStatusQuery,
+} = sipApi;

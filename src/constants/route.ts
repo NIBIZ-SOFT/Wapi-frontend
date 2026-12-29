@@ -57,6 +57,7 @@ export const ROUTES = {
   AICallAgentsCreate: "/ai_call_assistant/agents/create",
   AICallAgentsEdit: "/ai_call_assistant/agents/edit",
   AICallLogs: "/ai_call_assistant/logs",
+  AICallSip: "/ai_call_assistant/sip",
   WhatsappForm: "/whatsapp_form",
   WhatsappFormCreate: "/whatsapp_form/create",
   BillingPlans: "/billing_plans",
