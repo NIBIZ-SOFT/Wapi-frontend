@@ -33,6 +33,19 @@ export const sipApi = baseApi.injectEndpoints({
     getSipStatus: builder.query<any, void>({
       query: () => "/sip/status",
     }),
+    getActiveSipExtension: builder.query<any, string | void>({
+      query: (workspaceId) => ({
+        url: "/sip/active-extension",
+        params: workspaceId ? { workspace_id: workspaceId } : undefined,
+      }),
+    }),
+    startWebSipCall: builder.mutation<any, { to_number: string; contact_name?: string; contact_id?: string | null; workspace_id?: string | null }>({
+      query: (body) => ({
+        url: "/sip/web-call",
+        method: "POST",
+        body,
+      }),
+    }),
   }),
 });
 
@@ -42,4 +55,6 @@ export const {
   useSyncSipTrunkMutation,
   useOutboundSipCallMutation,
   useGetSipStatusQuery,
+  useGetActiveSipExtensionQuery,
+  useStartWebSipCallMutation,
 } = sipApi;

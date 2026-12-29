@@ -15,6 +15,7 @@ import { getInitials } from "@/src/utils";
 import { getResolvedImageUrl } from "@/src/utils/image";
 import { maskSensitiveData } from "@/src/utils/masking";
 import { BotMessageSquare, ChevronLeft, FileText, Filter, Image as ImageIcon, LayoutTemplate, Loader2, MessageSquareQuote, Mic, MoreVertical, Phone, Search, Send, Sparkles, Video, X } from "lucide-react";
+import SipCallButton from "./SipCallButton";
 import dynamic from "next/dynamic";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
@@ -649,15 +650,22 @@ const ChatArea: React.FC<ChatAreaProps> = ({ contactId, phoneNumberId, contactNa
               {isAgent && user?.is_phoneno_hide ? "Customer" : (currentContactName || maskSensitiveData(currentContactNumber, "phone", is_demo_mode))}
             </h3>
             {cleanPhone && (!isAgent || !user?.is_phoneno_hide) && (
-              <a
-                href={telHref}
-                onClick={(e) => e.stopPropagation()}
-                className="flex items-center justify-center h-7 w-7 rounded-full bg-emerald-50 text-emerald-600 hover:bg-emerald-100 hover:text-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-400 dark:hover:bg-emerald-500/30 transition-all shrink-0"
-                title={`Call ${contactPhone}`}
-                aria-label={`Call ${contactPhone}`}
-              >
-                <Phone size={14} />
-              </a>
+              <>
+                <a
+                  href={telHref}
+                  onClick={(e) => e.stopPropagation()}
+                  className="flex items-center justify-center h-7 w-7 rounded-full bg-emerald-50 text-emerald-600 hover:bg-emerald-100 hover:text-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-400 dark:hover:bg-emerald-500/30 transition-all shrink-0"
+                  title={`Call ${contactPhone}`}
+                  aria-label={`Call ${contactPhone}`}
+                >
+                  <Phone size={14} />
+                </a>
+                <SipCallButton
+                  phoneNumber={cleanPhone}
+                  contactName={currentContactName || undefined}
+                  contactId={currentContactId || null}
+                />
+              </>
             )}
           </div>
         </div>
