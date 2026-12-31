@@ -1,15 +1,15 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
 
-import React, { useEffect } from "react";
-import Header from "../landing/Header";
-import Footer from "../landing/Footer";
-import TapTop from "../landing/TapTop";
-import { useTheme } from "next-themes";
-import { useGetLandingPageQuery } from "../../redux/api/landingPageApi";
 import Loading from "@/src/app/loading";
-
+import { useTheme } from "next-themes";
+import React, { useEffect } from "react";
+import { useGetLandingPageQuery } from "../../redux/api/landingPageApi";
 import { useAppSelector } from "../../redux/hooks";
+import Footer from "../landing/Footer";
+import Header from "../landing/Header";
+import { LandingLocaleProvider } from "../landing/LandingLocaleContext";
+import TapTop from "../landing/TapTop";
 
 const ProductLayout: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const { data: landingData, isLoading } = useGetLandingPageQuery();
@@ -31,17 +31,19 @@ const ProductLayout: React.FC<{ children: React.ReactNode }> = ({ children }) =>
   if (landing_page_enabled === false) return null;
 
   return (
-    <div className="bg-[var(--soft-white)] text-slate-900 relative">
-      <div className="fixed inset-0 overflow-hidden pointer-events-none -z-10">
-        <div className="absolute top-[-10%] left-[-10%] w-[40%] h-[40%] bg-primary/3 rounded-full blur-[120px]" />
-        <div className="absolute bottom-[20%] right-[-5%] w-[30%] h-[30%] bg-teal-500/3 rounded-full blur-[100px]" />
-      </div>
+    <LandingLocaleProvider>
+      <div className="bg-[var(--soft-white)] text-slate-900 relative min-h-screen flex flex-col">
+        <div className="fixed inset-0 overflow-hidden pointer-events-none -z-10">
+          <div className="absolute top-[-10%] left-[-10%] w-[45%] h-[45%] bg-emerald-500/5 rounded-full blur-[120px]" />
+          <div className="absolute bottom-[15%] right-[-5%] w-[35%] h-[35%] bg-teal-500/5 rounded-full blur-[100px]" />
+        </div>
 
-      <Header isColor={true} />
-      <main className="pt-20">{children}</main>
-      <Footer data={(landingData?.data?.footer_section as any) || {}} />
-      <TapTop />
-    </div>
+        <Header isColor={true} />
+        <main className="pt-16 flex-1">{children}</main>
+        <Footer data={(landingData?.data?.footer_section as any) || {}} />
+        <TapTop />
+      </div>
+    </LandingLocaleProvider>
   );
 };
 
