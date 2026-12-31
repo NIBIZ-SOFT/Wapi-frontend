@@ -3,7 +3,7 @@
 import Logo3 from "@/public/assets/logos/logo3.png";
 import { ROUTES } from "@/src/constants";
 import { defaultMenuItems } from "@/src/data/landing";
-import { LANDING_COPY } from "@/src/data/wajobabLandingData";
+import { LANDING_COPY, localizeNavChild } from "@/src/data/wajobabLandingData";
 import { Button } from "@/src/elements/ui/button";
 import { useAppSelector } from "@/src/redux/hooks";
 import { MenuItem } from "@/src/types/landingPage";
@@ -152,10 +152,11 @@ const Header = ({ isColor: _isColor }: { isColor?: boolean }) => {
             .filter((item) => item.status)
             .map((item) => {
               if (item.link_type === "Sub") {
+                const localizedChildren = (item.children || []).map((c) => localizeNavChild(c, locale));
                 return (
                   <ProductDropdown
                     key={item.title}
-                    item={{ ...item, title: translateTopTitle(item.title) }}
+                    item={{ ...item, title: translateTopTitle(item.title), children: localizedChildren }}
                     scrollToSection={scrollToSection}
                   />
                 );
@@ -388,7 +389,8 @@ const Header = ({ isColor: _isColor }: { isColor?: boolean }) => {
                               <div className="mt-1 ml-2 flex flex-col gap-0.5 border-l border-white/10 pl-3">
                                 {subChildren
                                   .filter((c) => c.status)
-                                  .map((child) => {
+                                  .map((rawChild) => {
+                                    const child = localizeNavChild(rawChild, locale);
                                     const icon = getMenuIcon(child.icon);
                                     const isAnchor =
                                       child.path && (child.path.startsWith("#") || !child.path.startsWith("/"));
@@ -397,13 +399,20 @@ const Header = ({ isColor: _isColor }: { isColor?: boolean }) => {
                                         <span className="text-white/40 group-hover:text-primary shrink-0">
                                           {icon || <Sparkles className="w-4 h-4" />}
                                         </span>
-                                        <span className="flex-1 leading-snug text-white">{child.title}</span>
+                                        <div className="flex-1 min-w-0">
+                                          <span className="block leading-snug text-white font-medium">{child.title}</span>
+                                          {child.description && (
+                                            <span className="block text-[11px] text-white/50 line-clamp-1 mt-0.5">
+                                              {child.description}
+                                            </span>
+                                          )}
+                                        </div>
                                       </>
                                     );
                                     if (isAnchor) {
                                       return (
                                         <a
-                                          key={child.title}
+                                          key={rawChild.title}
                                           onClick={(e) => {
                                             handleLinkClick(child, e);
                                             setIsMenuOpen(false);
@@ -416,7 +425,7 @@ const Header = ({ isColor: _isColor }: { isColor?: boolean }) => {
                                     }
                                     return (
                                       <Link
-                                        key={child.title}
+                                        key={rawChild.title}
                                         href={child.path || "#"}
                                         onClick={() => setIsMenuOpen(false)}
                                         className="flex items-center gap-3 px-3 py-2.5 rounded-lg text-[14px] text-white/65 hover:text-primary hover:bg-white/5 group"

@@ -1,5 +1,6 @@
 "use client";
 
+import { localizeNavChild } from "@/src/data/wajobabLandingData";
 import { MenuItem, ProductDropdownProps } from "@/src/types/landingPage";
 import * as LucideIcons from "lucide-react";
 import { ArrowRight, ChevronDown, Sparkles } from "lucide-react";
@@ -7,6 +8,7 @@ import Link from "next/link";
 import React, { useState } from "react";
 import Images from "../../shared/Image";
 import { Button } from "@/src/elements/ui/button";
+import { useLandingLocale } from "./LandingLocaleContext";
 
 
 const getMenuIcon = (iconName?: string) => {
@@ -18,7 +20,8 @@ const getMenuIcon = (iconName?: string) => {
 
 const ProductDropdown = ({ item, scrollToSection }: ProductDropdownProps) => {
   const [isOpen, setIsOpen] = useState(false);
-  const children = item.children || [];
+  const { locale } = useLandingLocale();
+  const children = (item.children || []).map((c) => localizeNavChild(c, locale));
 
   const handleLinkClick = (child: MenuItem, e: React.MouseEvent) => {
     if (
@@ -408,7 +411,7 @@ const ProductDropdown = ({ item, scrollToSection }: ProductDropdownProps) => {
       onMouseLeave={() => setIsOpen(false)}
     >
       <Button variant="unstyled"
-        className={`flex items-center bg-[unset]! p-0! gap-1.5 text-[17px] font-medium transition-colors cursor-pointer py-2
+        className={`flex items-center bg-[unset]! p-0! gap-1.5 text-[15px] font-medium transition-colors cursor-pointer py-2
         ${isOpen ? "text-white!" : "text-slate-300! hover:text-white!"}`}
       >
         <span>{item.title}</span>

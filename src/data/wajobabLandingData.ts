@@ -1044,3 +1044,157 @@ export const LANDING_COPY = {
     },
   },
 };
+
+export interface NavChildTranslation {
+  title: LocalizedText;
+  description: LocalizedText;
+  safePath?: string;
+}
+
+export const NAV_SUBMENU_TRANSLATIONS: Record<string, NavChildTranslation> = {
+  "/product/broadcast_bulk_messages": {
+    title: {
+      en: "Bulk WhatsApp Campaigns",
+      bn: "বাল্ক WhatsApp ক্যাম্পেইন",
+    },
+    description: {
+      en: "Send official template broadcasts & offers to thousands instantly",
+      bn: "এক ক্লিকে হাজারো কাস্টমারকে অফিশিয়াল মেসেজ ও অফার পাঠান",
+    },
+  },
+  "/product/shared_team_inbox": {
+    title: {
+      en: "Shared Omnichannel Inbox",
+      bn: "শেয়ার্ড টিম ইনবক্স",
+    },
+    description: {
+      en: "Collaborate across WhatsApp, FB, IG & 1-click SIP calls together",
+      bn: "পুরো টিম মিলে WhatsApp, FB, IG চ্যাট ও SIP কল একসাথে সামলান",
+    },
+  },
+  "/product/automation_builder": {
+    title: {
+      en: "AI Chatbot & Flow Builder",
+      bn: "AI চ্যাটবট বিল্ডার",
+    },
+    description: {
+      en: "Build smart visual AI support & sales flows without coding",
+      bn: "কোডিং ছাড়াই ২৪/৭ অটোমেটিক চ্যাট ও সাপোর্ট ফ্লো তৈরি করুন",
+    },
+  },
+  "/product/ai_calling": {
+    title: {
+      en: "AI Voice Calling Agent",
+      bn: "AI ভয়েস কলিং এজেন্ট",
+    },
+    description: {
+      en: "24/7 inbound & outbound AI voice calls with PBX / SIP routing",
+      bn: "২৪/৭ বাংলা ও ইংরেজিতে অটো ভয়েস কল + হিউম্যান এক্সটেনশন ট্রান্সফার",
+    },
+  },
+  "/product/catalog": {
+    title: {
+      en: "WhatsApp Product Catalog",
+      bn: "WhatsApp প্রোডাক্ট ক্যাটালগ",
+    },
+    description: {
+      en: "Show product photos, BDT prices & size/color variations in chat",
+      bn: "চ্যাটের ভেতরেই ছবি, দাম ও সাইজ-কালার ভেরিয়েশনসহ পণ্য দেখিয়ে অর্ডার নিন",
+    },
+  },
+  "/product/appointment_booking": {
+    title: {
+      en: "AI Appointment Booking",
+      bn: "অটো অ্যাপয়েন্টমেন্ট বুকিং",
+    },
+    description: {
+      en: "Let customers pick slots in chat with auto calendar & SMS reminders",
+      bn: "কাস্টমার নিজেই চ্যাটে মিটিং ও সার্ভিস স্লট বুক ও রিমাইন্ডার পাবে",
+    },
+  },
+  "/product/whatsapp_forms": {
+    title: {
+      en: "Native WhatsApp Forms",
+      bn: "স্মার্ট WhatsApp ফর্ম",
+    },
+    description: {
+      en: "Capture structured lead & order data directly inside chat forms",
+      bn: "চ্যাটের ভেতরেই লিড ও অর্ডার ফর্ম পূরণ করিয়ে সরাসরি CRM-এ সেভ করুন",
+    },
+  },
+  "/product/ctwa": {
+    title: {
+      en: "Click-to-WhatsApp Ad Tracking",
+      bn: "Click-to-WhatsApp অ্যাড ট্র্যাকিং",
+    },
+    description: {
+      en: "Capture ad images automatically & convert Facebook/IG clicks fast",
+      bn: "Facebook ও IG অ্যাডের ছবি ও ডিটেইলসসহ সরাসরি লিড ও সেল আনুন",
+    },
+  },
+  "/product/ecommerce": {
+    title: {
+      en: "E-Commerce Order Sync",
+      bn: "ই-কমার্স অর্ডার অটোমেশন",
+    },
+    description: {
+      en: "Automate Shopify, WooCommerce & store order alerts on WhatsApp",
+      bn: "Shopify, WooCommerce ও ওয়েবসাইটের অর্ডার-ডেলিভারি আপডেট পাঠান",
+    },
+    safePath: "/product/catalog",
+  },
+  "/product/contacts": {
+    title: {
+      en: "Sales CRM & Pipeline",
+      bn: "সেলস CRM ও লিড ম্যানেজমেন্ট",
+    },
+    description: {
+      en: "Organize leads, follow-ups & analytics across 3 workspaces",
+      bn: "৩টি ওয়ার্কস্পেসে লিড, কাস্টমার ট্যাগ ও সেলস পাইপলাইন গুছিয়ে রাখুন",
+    },
+    safePath: "/landing#pricing",
+  },
+  "/channel/whatsapp": {
+    title: { en: "WhatsApp Cloud API", bn: "হোয়াটসঅ্যাপ (Cloud API)" },
+    description: {
+      en: "Official Meta Business messaging, catalogs & AI chat",
+      bn: "অফিশিয়াল Meta Business API মেসেজিং ও AI সাপোর্ট",
+    },
+  },
+  "/channel/instagram": {
+    title: { en: "Instagram Automation", bn: "ইনস্টাগ্রাম অটোমেশন" },
+    description: {
+      en: "Manage Instagram DMs, story replies & comments automatically",
+      bn: "Instagram DM, স্টোরি রিপ্লাই ও কমেন্ট অটো-ম্যানেজ করুন",
+    },
+  },
+  "/channel/telegram": {
+    title: { en: "Telegram Bots", bn: "টেলিগ্রাম বট" },
+    description: {
+      en: "Automated Telegram bots & unified inbox messaging",
+      bn: "Telegram চ্যানেল ও গ্রুপের সব মেসেজ এক ইনবক্সে সামলান",
+    },
+  },
+  "/channel/facebook": {
+    title: { en: "Facebook Messenger", bn: "ফেসবুক মেসেঞ্জার" },
+    description: {
+      en: "Unified Facebook Page Messenger & ad lead responses",
+      bn: "Facebook পেজের মেসেজ ও অ্যাড কমেন্টের দ্রুত উত্তর দিন",
+    },
+  },
+};
+
+export function localizeNavChild<
+  T extends { title: string; description?: string; path?: string }
+>(child: T, locale: LandingLocale): T {
+  const pathKey = (child.path || "").trim();
+  const match = NAV_SUBMENU_TRANSLATIONS[pathKey];
+  if (!match) return child;
+  return {
+    ...child,
+    title: locale === "bn" ? match.title.bn : match.title.en,
+    description: locale === "bn" ? match.description.bn : match.description.en,
+    path: match.safePath || child.path,
+  };
+}
+
