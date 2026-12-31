@@ -308,8 +308,8 @@ export const PRODUCT_SHOWCASE_DATA: Record<ProductSlug, ProductShowcaseSpec> = {
     ],
     primaryCta: { en: "Launch AI Voice Agent", bn: "ভয়েস এজেন্ট চালু করুন" },
     pricingTag: {
-      en: "AI Voice Agent ৳500/mo • SIP Trunk/Twilio ৳3,000 or PBX ৳5,000 one-time • Transfer ৳250/ext",
-      bn: "ভয়েস এজেন্ট ৳৫০০/মাস • SIP/Twilio ৳৩,০০০ বা PBX ৳৫,০০০ এককালীন • ট্রান্সফার ৳২৫০/ext",
+      en: "AI Voice Agent ৳500/mo • SIP/Twilio ৳3,000 or PBX ৳5,000 • Knowledge Base ৳15,000 one-time",
+      bn: "ভয়েস এজেন্ট ৳৫০০/মাস • SIP/Twilio ৳৩,০০০ বা PBX ৳৫,০০০ • Knowledge Base ৳১৫,০০০ এককালীন",
     },
     stats: [
       { value: "<300ms", label: { en: "Ultra-Low Voice Latency", bn: "সুপার-ফাস্ট ভয়েস রেসপন্স" } },
