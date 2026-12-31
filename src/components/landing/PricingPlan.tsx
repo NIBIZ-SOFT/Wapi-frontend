@@ -152,7 +152,7 @@ const PricingPlan: React.FC<PricingPlanProps> = ({ data }) => {
             <Layers size={13} />
             {pick(LANDING_COPY.pricingHeader.badge)}
           </span>
-          <h2 className="text-2xl sm:text-3xl lg:text-[40px] font-black text-slate-900 mb-4 leading-tight">
+          <h2 className="text-2xl sm:text-3xl lg:text-[40px] font-black text-(--landing-text-dark) mb-4 leading-tight">
             {pick(LANDING_COPY.pricingHeader.title)}
           </h2>
           <p className="text-base sm:text-[17px] text-slate-600 leading-relaxed">
@@ -175,7 +175,7 @@ const PricingPlan: React.FC<PricingPlanProps> = ({ data }) => {
                 {part.step}
               </div>
               <div>
-                <h3 className="text-base font-extrabold text-slate-900 mb-1">
+                <h3 className="text-base font-extrabold text-(--landing-text-dark) mb-1">
                   {pick(part.title)}
                 </h3>
                 <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
@@ -220,7 +220,7 @@ const PricingPlan: React.FC<PricingPlanProps> = ({ data }) => {
                   type="button"
                   onClick={() => setViewMode(tab.id)}
                   className={`relative px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-2 transition-colors cursor-pointer ${
-                    isActive ? "text-white" : "text-slate-600 hover:text-slate-900"
+                    isActive ? "text-white" : "text-slate-600 hover:text-(--landing-text-dark)"
                   }`}
                 >
                   {isActive && (
@@ -267,8 +267,8 @@ const PricingPlan: React.FC<PricingPlanProps> = ({ data }) => {
                     whileHover={prefersReducedMotion ? undefined : { y: -4 }}
                     className={`relative rounded-2xl p-6 flex flex-col justify-between border transition-all ${
                       pkg.popular
-                        ? "bg-slate-900 text-white border-emerald-500 shadow-2xl shadow-emerald-950/20"
-                        : "bg-white text-slate-900 border-slate-200 shadow-sm hover:border-primary/50 hover:shadow-lg"
+                        ? "bg-(--landing-theme-dark) text-white border-emerald-500 shadow-2xl shadow-emerald-950/20"
+                        : "bg-white text-(--landing-text-dark) border-slate-200 shadow-sm hover:border-primary/50 hover:shadow-lg"
                     }`}
                   >
                     {pkg.badge && (
@@ -276,7 +276,7 @@ const PricingPlan: React.FC<PricingPlanProps> = ({ data }) => {
                         className={`absolute -top-3 right-5 text-[10px] font-black tracking-wider px-3 py-1 rounded-full uppercase shadow-sm ${
                           pkg.popular
                             ? "bg-emerald-500 text-white"
-                            : "bg-amber-400 text-slate-900"
+                            : "bg-amber-400 text-(--landing-text-dark)"
                         }`}
                       >
                         {pick(pkg.badge)}
@@ -343,7 +343,7 @@ const PricingPlan: React.FC<PricingPlanProps> = ({ data }) => {
                       <div
                         className={`rounded-xl p-3.5 mb-5 border ${
                           pkg.popular
-                            ? "bg-slate-800/70 border-slate-700"
+                            ? "bg-(--landing-body-dark)/80 border-primary/25"
                             : "bg-slate-50 border-slate-200/80"
                         }`}
                       >
@@ -401,7 +401,7 @@ const PricingPlan: React.FC<PricingPlanProps> = ({ data }) => {
                       }
                       className={`w-full h-11 rounded-xl font-bold text-xs sm:text-sm flex items-center justify-center gap-2 transition-colors cursor-pointer ${
                         pkg.popular
-                          ? "bg-emerald-500 hover:bg-emerald-600 text-white shadow-lg shadow-emerald-500/25"
+                          ? "bg-primary hover:bg-(--primary-hover) text-white shadow-lg shadow-emerald-500/25"
                           : "bg-primary hover:bg-primary/90 text-white shadow-sm"
                       }`}
                     >
@@ -466,7 +466,7 @@ const PricingPlan: React.FC<PricingPlanProps> = ({ data }) => {
                   {/* Active Group Items Table */}
                   <div className="rounded-2xl border border-slate-200 bg-white shadow-sm overflow-hidden">
                     <div className="px-6 py-5 bg-slate-50 border-b border-slate-200">
-                      <h3 className="text-lg font-black text-slate-900">
+                      <h3 className="text-lg font-black text-(--landing-text-dark)">
                         {pick(activeGroup.title)}
                       </h3>
                       <p className="text-xs sm:text-sm text-slate-600 mt-1">
@@ -498,7 +498,7 @@ const PricingPlan: React.FC<PricingPlanProps> = ({ data }) => {
                                 {(checked || item.selectable === false) && <Check size={13} />}
                               </div>
                               <div>
-                                <p className="text-sm font-bold text-slate-900">
+                                <p className="text-sm font-bold text-(--landing-text-dark)">
                                   {pick(item.name)}
                                 </p>
                                 <span
@@ -514,7 +514,7 @@ const PricingPlan: React.FC<PricingPlanProps> = ({ data }) => {
                             </div>
 
                             <div className="text-right shrink-0">
-                              <span className="text-sm sm:text-base font-black text-slate-900">
+                              <span className="text-sm sm:text-base font-black text-(--landing-text-dark)">
                                 {item.priceNote ? pick(item.priceNote) : formatBdt(item.priceBdt)}
                               </span>
                             </div>
@@ -530,7 +530,7 @@ const PricingPlan: React.FC<PricingPlanProps> = ({ data }) => {
                 </div>
 
                 {/* Right 4 Cols: Sticky Live Estimate Summary */}
-                <div className="lg:col-span-4 lg:sticky lg:top-24 rounded-2xl bg-slate-900 text-white p-6 shadow-xl border border-slate-800 space-y-5">
+                <div className="lg:col-span-4 lg:sticky lg:top-24 rounded-2xl bg-(--landing-theme-dark) text-white p-6 shadow-xl border border-primary/30 space-y-5">
                   <div className="flex items-center justify-between border-b border-white/10 pb-4">
                     <div>
                       <span className="text-[11px] font-bold uppercase tracking-wider text-emerald-400">
@@ -588,7 +588,7 @@ const PricingPlan: React.FC<PricingPlanProps> = ({ data }) => {
                           )}\nOne-Time Setup: ${formatBdt(calcTotals.onetime)}`
                         )
                       }
-                      className="w-full h-11 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white font-bold text-sm cursor-pointer"
+                      className="w-full h-11 rounded-xl bg-primary hover:bg-(--primary-hover) text-white font-bold text-sm cursor-pointer"
                     >
                       {locale === "bn" ? "কাস্টম কোটেশন পাঠান" : "Request Custom Quote"}
                     </Button>
@@ -622,7 +622,7 @@ const PricingPlan: React.FC<PricingPlanProps> = ({ data }) => {
                       <Cpu size={14} />
                       {locale === "bn" ? "ভেরিয়েবল ব্যবহার খরচ" : "PAY-AS-YOU-GO USAGE"}
                     </span>
-                    <h3 className="text-xl font-black text-slate-900">
+                    <h3 className="text-xl font-black text-(--landing-text-dark)">
                       {pick(LANDING_COPY.aiUsageRates.title)}
                     </h3>
                     <p className="text-sm text-slate-600 mt-1">
@@ -686,7 +686,7 @@ const PricingPlan: React.FC<PricingPlanProps> = ({ data }) => {
                       className={`relative px-5 py-2 rounded-lg text-sm font-bold cursor-pointer ${
                         activeTabIndex === idx
                           ? "bg-primary text-white shadow-sm"
-                          : "text-slate-600 hover:text-slate-900"
+                          : "text-slate-600 hover:text-(--landing-text-dark)"
                       }`}
                     >
                       {tab.label}
@@ -709,7 +709,7 @@ const PricingPlan: React.FC<PricingPlanProps> = ({ data }) => {
                         </th>
                         {dbPlans.map((plan: any, idx: number) => (
                           <th key={idx} className="p-6 text-center border-l border-slate-200">
-                            <div className="font-black text-lg text-slate-900 mb-2">
+                            <div className="font-black text-lg text-(--landing-text-dark) mb-2">
                               {plan.name}
                             </div>
                             <div className="inline-flex items-center gap-1 bg-primary text-white px-5 py-2 rounded-lg font-black">
@@ -790,7 +790,7 @@ const PricingPlan: React.FC<PricingPlanProps> = ({ data }) => {
         </AnimatePresence>
 
         {/* Section 10: 7-Point Discovery Checklist */}
-        <div className="rounded-3xl bg-gradient-to-br from-slate-900 via-slate-900 to-emerald-950 text-white p-6 sm:p-10 shadow-xl">
+        <div className="rounded-3xl bg-gradient-to-br from-(--landing-theme-dark) via-(--primary-dark) to-(--landing-card-dark) text-white p-6 sm:p-10 shadow-xl">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
             <div className="lg:col-span-5 space-y-3">
               <span className="inline-flex items-center gap-1.5 text-xs font-bold text-emerald-300 bg-emerald-500/15 border border-emerald-400/30 px-3 py-1 rounded-full">
@@ -813,7 +813,7 @@ const PricingPlan: React.FC<PricingPlanProps> = ({ data }) => {
                       "Please contact me to confirm workspace count, channels, voice provider (Twilio/PBX/SIP), and knowledge base scope."
                     )
                   }
-                  className="bg-emerald-500 hover:bg-emerald-600 text-white font-bold px-6 h-11 rounded-xl cursor-pointer inline-flex items-center gap-2"
+                  className="bg-primary hover:bg-(--primary-hover) text-white font-bold px-6 h-11 rounded-xl cursor-pointer inline-flex items-center gap-2"
                 >
                   <span>{pick(LANDING_COPY.nav.bookDemo)}</span>
                   <ArrowRight size={16} />

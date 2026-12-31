@@ -35,7 +35,7 @@ const Features: React.FC<FeaturesProps> = () => {
             {pick(LANDING_COPY.featuresHeader.badge)}
           </span>
 
-          <h2 className="text-2xl sm:text-3xl lg:text-[38px] font-black text-slate-900 mb-4 leading-tight">
+          <h2 className="text-2xl sm:text-3xl lg:text-[38px] font-black text-(--landing-text-dark) mb-4 leading-tight">
             {pick(LANDING_COPY.featuresHeader.title)}
           </h2>
 
@@ -69,7 +69,7 @@ const Features: React.FC<FeaturesProps> = () => {
                     {pick(feature.badge)}
                   </span>
 
-                  <h3 className="text-2xl sm:text-3xl font-black text-slate-900 mb-4 leading-tight">
+                  <h3 className="text-2xl sm:text-3xl font-black text-(--landing-text-dark) mb-4 leading-tight">
                     {pick(feature.title)}
                   </h3>
 

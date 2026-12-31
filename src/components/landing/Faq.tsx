@@ -40,7 +40,7 @@ const Faq: React.FC<FaqProps> = ({ data }) => {
             {pick(LANDING_COPY.faqs.badge)}
           </span>
 
-          <h2 className="text-2xl sm:text-3xl lg:text-[38px] font-black text-slate-900 mb-4 leading-tight">
+          <h2 className="text-2xl sm:text-3xl lg:text-[38px] font-black text-(--landing-text-dark) mb-4 leading-tight">
             {pick(LANDING_COPY.faqs.title)}
           </h2>
 
@@ -68,7 +68,7 @@ const Faq: React.FC<FaqProps> = ({ data }) => {
                 >
                   <span
                     className={`text-sm sm:text-base font-bold pr-4 ${
-                      isOpen ? "text-primary" : "text-slate-900"
+                      isOpen ? "text-primary" : "text-(--landing-text-dark)"
                     }`}
                   >
                     {item.title}

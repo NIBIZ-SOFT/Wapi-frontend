@@ -87,7 +87,7 @@ const Connect: React.FC<ConnectProps> = ({ data }) => {
           <span className="inline-block text-xs font-bold text-primary bg-primary/10 px-4 py-1.5 rounded-full mb-4">
             {pick(LANDING_COPY.contact.badge)}
           </span>
-          <h2 className="text-2xl sm:text-3xl lg:text-[38px] font-black text-slate-900 mb-4 leading-tight">
+          <h2 className="text-2xl sm:text-3xl lg:text-[38px] font-black text-(--landing-text-dark) mb-4 leading-tight">
             {pick(LANDING_COPY.contact.title)}
           </h2>
           <p className="text-base sm:text-lg text-slate-600 leading-relaxed">
@@ -106,7 +106,7 @@ const Connect: React.FC<ConnectProps> = ({ data }) => {
                 <p className="text-xs font-bold text-slate-400 uppercase tracking-wider">
                   {LANDING_COPY.brand.name}
                 </p>
-                <p className="text-sm font-bold text-slate-900 mt-0.5">
+                <p className="text-sm font-bold text-(--landing-text-dark) mt-0.5">
                   {pick(LANDING_COPY.brand.concernOf)}
                 </p>
               </div>
@@ -120,7 +120,7 @@ const Connect: React.FC<ConnectProps> = ({ data }) => {
                 <p className="text-xs font-bold text-slate-400 uppercase tracking-wider">
                   {locale === "bn" ? "ফোন ও হোয়াটসঅ্যাপ" : "Phone & WhatsApp"}
                 </p>
-                <p className="text-sm font-bold text-slate-900 mt-0.5">{contactPhone}</p>
+                <p className="text-sm font-bold text-(--landing-text-dark) mt-0.5">{contactPhone}</p>
               </div>
             </div>
 
@@ -132,7 +132,7 @@ const Connect: React.FC<ConnectProps> = ({ data }) => {
                 <p className="text-xs font-bold text-slate-400 uppercase tracking-wider">
                   {locale === "bn" ? "ইমেইল" : "Email"}
                 </p>
-                <p className="text-sm font-bold text-slate-900 mt-0.5">{contactEmail}</p>
+                <p className="text-sm font-bold text-(--landing-text-dark) mt-0.5">{contactEmail}</p>
               </div>
             </div>
 
@@ -144,7 +144,7 @@ const Connect: React.FC<ConnectProps> = ({ data }) => {
                 <p className="text-xs font-bold text-slate-400 uppercase tracking-wider">
                   {locale === "bn" ? "অফিস ও সার্ভিস" : "Location"}
                 </p>
-                <p className="text-sm font-bold text-slate-900 mt-0.5">
+                <p className="text-sm font-bold text-(--landing-text-dark) mt-0.5">
                   {pick(LANDING_COPY.brand.location)}
                 </p>
               </div>
@@ -156,7 +156,7 @@ const Connect: React.FC<ConnectProps> = ({ data }) => {
               href={`https://wa.me/${LANDING_COPY.brand.rawPhone}`}
               target="_blank"
               rel="noopener noreferrer"
-              className="flex items-center justify-center gap-2 h-12 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm shadow-md shadow-emerald-600/20 transition-colors"
+              className="flex items-center justify-center gap-2 h-12 rounded-2xl bg-primary hover:bg-(--primary-hover) text-white font-bold text-sm shadow-md shadow-emerald-600/20 transition-colors"
             >
               <MessageCircle size={18} />
               <span>
@@ -179,7 +179,7 @@ const Connect: React.FC<ConnectProps> = ({ data }) => {
                       onChange={handleChange}
                       type="text"
                       placeholder={locale === "bn" ? "আপনার পূর্ণ নাম" : "Full Name"}
-                      className="w-full h-12 rounded-xl border border-slate-200 bg-slate-50/50 px-4 text-sm text-slate-900"
+                      className="w-full h-12 rounded-xl border border-slate-200 bg-slate-50/50 px-4 text-sm text-(--landing-text-dark)"
                     />
                     <Input
                       name="email"
@@ -187,7 +187,7 @@ const Connect: React.FC<ConnectProps> = ({ data }) => {
                       onChange={handleChange}
                       type="email"
                       placeholder={locale === "bn" ? "ইমেইল অ্যাড্রেস" : "Email Address"}
-                      className="w-full h-12 rounded-xl border border-slate-200 bg-slate-50/50 px-4 text-sm text-slate-900"
+                      className="w-full h-12 rounded-xl border border-slate-200 bg-slate-50/50 px-4 text-sm text-(--landing-text-dark)"
                     />
                   </div>
                   <Input
@@ -200,7 +200,7 @@ const Connect: React.FC<ConnectProps> = ({ data }) => {
                         ? "বিষয় (যেমন: CRM + AI Calling প্যাকেজ)"
                         : "Subject (e.g., CRM + AI Voice Calling Quote)"
                     }
-                    className="w-full h-12 rounded-xl border border-slate-200 bg-slate-50/50 px-4 text-sm text-slate-900"
+                    className="w-full h-12 rounded-xl border border-slate-200 bg-slate-50/50 px-4 text-sm text-(--landing-text-dark)"
                   />
                   <Textarea
                     name="message"
@@ -212,7 +212,7 @@ const Connect: React.FC<ConnectProps> = ({ data }) => {
                         : "Tell us your workspaces, WhatsApp numbers, email accounts, or voice extensions needed..."
                     }
                     rows={5}
-                    className="w-full resize-none rounded-xl border border-slate-200 bg-slate-50/50 px-4 py-3 text-sm text-slate-900"
+                    className="w-full resize-none rounded-xl border border-slate-200 bg-slate-50/50 px-4 py-3 text-sm text-(--landing-text-dark)"
                   />
                   <Button
                     disabled={loading}

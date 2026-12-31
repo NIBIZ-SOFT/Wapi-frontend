@@ -56,8 +56,8 @@ const Footer: React.FC<FooterProps> = ({ data }) => {
   ].filter((link) => link.href && link.href !== "#" && !link.href.includes("wapi"));
 
   return (
-    <footer className="relative bg-slate-900 text-white overflow-hidden">
-      <div className="absolute inset-0 bg-gradient-to-br from-slate-900 via-slate-900 to-emerald-950 pointer-events-none" />
+    <footer className="relative bg-(--landing-theme-dark) text-white overflow-hidden">
+      <div className="absolute inset-0 bg-gradient-to-br from-(--landing-theme-dark) via-(--primary-dark) to-(--landing-card-dark) pointer-events-none" />
 
       <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-16 pb-8">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 pb-12 border-b border-white/10">

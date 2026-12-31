@@ -63,7 +63,7 @@ const Home: React.FC<HomeProps> = ({ data }) => {
                 </span>
               </div>
 
-              <h1 className="text-3xl sm:text-4xl lg:text-[48px] font-black text-slate-900 leading-[1.15] mb-5 tracking-tight">
+              <h1 className="text-3xl sm:text-4xl lg:text-[48px] font-black text-(--landing-text-dark) leading-[1.15] mb-5 tracking-tight">
                 {pick(LANDING_COPY.hero.title)}
               </h1>
 
@@ -154,7 +154,7 @@ const Home: React.FC<HomeProps> = ({ data }) => {
                   <Headphones size={20} />
                 </div>
                 <div>
-                  <p className="text-xs font-extrabold text-slate-900">
+                  <p className="text-xs font-extrabold text-(--landing-text-dark)">
                     {pick(LANDING_COPY.hero.floatingVoice.title)}
                   </p>
                   <p className="text-[11px] font-medium text-emerald-600">
@@ -167,7 +167,7 @@ const Home: React.FC<HomeProps> = ({ data }) => {
               <motion.div
                 animate={prefersReducedMotion ? undefined : { y: [0, 6, 0] }}
                 transition={{ duration: 4.5, repeat: Infinity, ease: "easeInOut" }}
-                className="hidden sm:flex items-center gap-3 absolute -top-4 right-4 lg:-right-4 z-10 bg-slate-900 text-white border border-slate-700 rounded-2xl px-4 py-2.5 shadow-xl"
+                className="hidden sm:flex items-center gap-3 absolute -top-4 right-4 lg:-right-4 z-10 bg-(--landing-theme-dark) text-white border border-primary/25 rounded-2xl px-4 py-2.5 shadow-xl"
               >
                 <div className="w-9 h-9 rounded-xl bg-emerald-500/20 text-emerald-400 flex items-center justify-center shrink-0">
                   <MessageSquareText size={18} />

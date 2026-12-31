@@ -31,7 +31,7 @@ const HowItWorks: React.FC<PlatformProps> = () => {
             <span className="inline-block text-xs font-bold text-primary bg-primary/10 px-4 py-1.5 rounded-full mb-4">
               {pick(LANDING_COPY.howItWorks.badge)}
             </span>
-            <h2 className="text-2xl sm:text-3xl lg:text-[38px] font-black text-slate-900 leading-tight">
+            <h2 className="text-2xl sm:text-3xl lg:text-[38px] font-black text-(--landing-text-dark) leading-tight">
               {pick(LANDING_COPY.howItWorks.title)}
             </h2>
           </motion.div>
@@ -57,7 +57,7 @@ const HowItWorks: React.FC<PlatformProps> = () => {
                     </span>
                   </div>
 
-                  <h3 className="text-lg font-black text-slate-900 mb-3 leading-snug">
+                  <h3 className="text-lg font-black text-(--landing-text-dark) mb-3 leading-snug">
                     {pick(step.title)}
                   </h3>
 
@@ -87,7 +87,7 @@ const HowItWorks: React.FC<PlatformProps> = () => {
                 <Compass size={13} />
                 {pick(LANDING_COPY.solutionMatcher.badge)}
               </span>
-              <h3 className="text-2xl sm:text-3xl font-black text-slate-900">
+              <h3 className="text-2xl sm:text-3xl font-black text-(--landing-text-dark)">
                 {pick(LANDING_COPY.solutionMatcher.title)}
               </h3>
               <p className="text-sm sm:text-base text-slate-600 mt-1.5">
@@ -114,7 +114,7 @@ const HowItWorks: React.FC<PlatformProps> = () => {
                   <span className="text-[11px] font-bold uppercase tracking-wide text-slate-500 block mb-1.5">
                     {pick(row.situation)}
                   </span>
-                  <h4 className="text-base font-black text-slate-900 group-hover:text-primary transition-colors mb-2">
+                  <h4 className="text-base font-black text-(--landing-text-dark) group-hover:text-primary transition-colors mb-2">
                     {pick(row.recommended)}
                   </h4>
                   <p className="text-xs text-slate-600 leading-relaxed mb-4">

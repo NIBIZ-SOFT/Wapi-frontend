@@ -42,7 +42,7 @@ const ShowcaseInner: React.FC<{ slug: ProductSlug }> = ({ slug }) => {
   const spec = PRODUCT_SHOWCASE_DATA[slug];
 
   return (
-    <div className="relative overflow-x-hidden bg-white text-slate-900">
+    <div className="relative overflow-x-hidden bg-white text-(--landing-text-dark)">
       {/* HERO SECTION */}
       <section
         className="relative py-12 lg:py-20 overflow-hidden"
@@ -67,7 +67,7 @@ const ShowcaseInner: React.FC<{ slug: ProductSlug }> = ({ slug }) => {
                 </span>
               </div>
 
-              <h1 className="text-3xl sm:text-4xl lg:text-[44px] font-black leading-[1.14] tracking-tight text-slate-900">
+              <h1 className="text-3xl sm:text-4xl lg:text-[44px] font-black leading-[1.14] tracking-tight text-(--landing-text-dark)">
                 {pick(spec.title)}
               </h1>
 
@@ -151,7 +151,7 @@ const ShowcaseInner: React.FC<{ slug: ProductSlug }> = ({ slug }) => {
       <section className="py-16 lg:py-20 bg-white">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center max-w-3xl mx-auto mb-12">
-            <h2 className="text-2xl sm:text-3xl lg:text-[36px] font-black text-slate-900 mb-3">
+            <h2 className="text-2xl sm:text-3xl lg:text-[36px] font-black text-(--landing-text-dark) mb-3">
               {pick(spec.capabilitiesTitle)}
             </h2>
             <p className="text-base text-slate-600">{pick(spec.capabilitiesSubtitle)}</p>
@@ -173,7 +173,7 @@ const ShowcaseInner: React.FC<{ slug: ProductSlug }> = ({ slug }) => {
                     {String(idx + 1).padStart(2, "0")}
                   </div>
                   <div>
-                    <h3 className="text-lg font-extrabold text-slate-900 mb-2">
+                    <h3 className="text-lg font-extrabold text-(--landing-text-dark) mb-2">
                       {pick(cap.title)}
                     </h3>
                     <p className="text-sm text-slate-600 leading-relaxed">
@@ -191,7 +191,7 @@ const ShowcaseInner: React.FC<{ slug: ProductSlug }> = ({ slug }) => {
       <section className="py-16 lg:py-20 bg-slate-50/80 border-y border-slate-200/70">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center max-w-2xl mx-auto mb-12">
-            <h2 className="text-2xl sm:text-3xl font-black text-slate-900">
+            <h2 className="text-2xl sm:text-3xl font-black text-(--landing-text-dark)">
               {pick(spec.workflowTitle)}
             </h2>
           </div>
@@ -209,7 +209,7 @@ const ShowcaseInner: React.FC<{ slug: ProductSlug }> = ({ slug }) => {
                 <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-primary to-emerald-400 text-white font-black text-sm flex items-center justify-center mb-4">
                   {st.step}
                 </div>
-                <h3 className="text-base font-black text-slate-900 mb-2">{pick(st.title)}</h3>
+                <h3 className="text-base font-black text-(--landing-text-dark) mb-2">{pick(st.title)}</h3>
                 <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
                   {pick(st.description)}
                 </p>
@@ -222,7 +222,7 @@ const ShowcaseInner: React.FC<{ slug: ProductSlug }> = ({ slug }) => {
       {/* TRANSPARENT PRICING CALLOUT */}
       <section className="py-14 bg-white">
         <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="rounded-3xl bg-slate-900 text-white p-6 sm:p-10 flex flex-col lg:flex-row items-center justify-between gap-6 shadow-xl">
+          <div className="rounded-3xl bg-(--landing-theme-dark) text-white p-6 sm:p-10 flex flex-col lg:flex-row items-center justify-between gap-6 shadow-xl">
             <div className="space-y-2 text-center lg:text-left">
               <span className="inline-flex items-center gap-1.5 text-xs font-bold text-emerald-300">
                 <Layers size={14} /> {LANDING_COPY.brand.name} • {pick(LANDING_COPY.brand.concernOf)}
@@ -236,7 +236,7 @@ const ShowcaseInner: React.FC<{ slug: ProductSlug }> = ({ slug }) => {
             </div>
             <Button
               onClick={() => router.push(`${ROUTES.Landing}#pricing`)}
-              className="shrink-0 h-12 px-7 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white font-bold text-sm cursor-pointer flex items-center gap-2"
+              className="shrink-0 h-12 px-7 rounded-xl bg-primary hover:bg-(--primary-hover) text-white font-bold text-sm cursor-pointer flex items-center gap-2"
             >
               <span>{locale === "bn" ? "সম্পূর্ণ প্রাইসিং দেখুন" : "Open Pricing Calculator"}</span>
               <ArrowRight size={16} />
@@ -248,7 +248,7 @@ const ShowcaseInner: React.FC<{ slug: ProductSlug }> = ({ slug }) => {
       {/* FAQS */}
       <section className="py-12 lg:py-16 bg-slate-50/60">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
-          <h2 className="text-2xl sm:text-3xl font-black text-center text-slate-900 mb-8">
+          <h2 className="text-2xl sm:text-3xl font-black text-center text-(--landing-text-dark) mb-8">
             {locale === "bn" ? "সাধারণ প্রশ্নোত্তর" : "Frequently Asked Questions"}
           </h2>
           <div className="space-y-3">
@@ -266,7 +266,7 @@ const ShowcaseInner: React.FC<{ slug: ProductSlug }> = ({ slug }) => {
                     onClick={() => setOpenFaq(isOpen ? null : idx)}
                     className="w-full px-6 py-4 flex items-center justify-between text-left cursor-pointer"
                   >
-                    <span className={`text-sm sm:text-base font-bold ${isOpen ? "text-primary" : "text-slate-900"}`}>
+                    <span className={`text-sm sm:text-base font-bold ${isOpen ? "text-primary" : "text-(--landing-text-dark)"}`}>
                       {pick(faq.question)}
                     </span>
                     <ChevronDown

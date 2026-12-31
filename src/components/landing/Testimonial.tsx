@@ -52,7 +52,7 @@ const Testimonial: React.FC<TestimonialProps> = ({ data }) => {
           <span className="inline-block text-xs font-bold text-primary bg-primary/10 px-4 py-1.5 rounded-full mb-4">
             {pick(LANDING_COPY.testimonials.badge)}
           </span>
-          <h2 className="text-2xl sm:text-3xl lg:text-[38px] font-black text-slate-900 leading-tight">
+          <h2 className="text-2xl sm:text-3xl lg:text-[38px] font-black text-(--landing-text-dark) leading-tight">
             {pick(LANDING_COPY.testimonials.title)}
           </h2>
         </motion.div>
@@ -138,7 +138,7 @@ const Testimonial: React.FC<TestimonialProps> = ({ data }) => {
                         </div>
                       )}
                       <div className="min-w-0">
-                        <h4 className="font-bold text-slate-900 text-sm truncate">
+                        <h4 className="font-bold text-(--landing-text-dark) text-sm truncate">
                           {item.user_name}
                         </h4>
                         {item.user_post && (
