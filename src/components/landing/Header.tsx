@@ -1,6 +1,5 @@
 "use client";
 
-import Logo3 from "@/public/assets/logos/logo3.png";
 import { ROUTES } from "@/src/constants";
 import { defaultMenuItems } from "@/src/data/landing";
 import { LANDING_COPY, localizeNavChild } from "@/src/data/wajobabLandingData";
@@ -14,7 +13,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { useGetLandingPageQuery } from "../../redux/api/landingPageApi";
-import Images from "../../shared/Image";
+import WajobabLogo from "../shared/WajobabLogo";
 import CurrencyDropdown from "../layouts/CurrencyDropdown";
 import { useLandingLocale } from "./LandingLocaleContext";
 import ProductDropdown from "./ProductDropdown";
@@ -37,7 +36,6 @@ const Header = ({ isColor: _isColor }: { isColor?: boolean }) => {
   const [openMobileSubMenus, setOpenMobileSubMenus] = useState<Record<string, boolean>>({});
   const [activeSection, setActiveSection] = useState<string>("home");
   const { isAuthenticated } = useAppSelector((state) => state.auth);
-  const { app_name, logo_dark_url } = useAppSelector((state) => state.setting);
 
   const { data: landingResponse } = useGetLandingPageQuery();
   const headerData = landingResponse?.data?.header_section;
@@ -46,8 +44,6 @@ const Header = ({ isColor: _isColor }: { isColor?: boolean }) => {
     headerData?.menu_items && headerData.menu_items.length > 0
       ? headerData.menu_items
       : defaultMenuItems;
-
-  const logoUrl = headerData?.logo_url || logo_dark_url || Logo3;
 
   const scrollToSection = (id: string) => {
     const isLandingPage = pathname === "/" || pathname === ROUTES.Landing;
@@ -133,14 +129,7 @@ const Header = ({ isColor: _isColor }: { isColor?: boolean }) => {
       >
         {/* Brand + Concern of Nibiz Soft */}
         <Link href="/" className="flex items-center gap-2.5 shrink-0 group">
-          <Images
-            src={logoUrl}
-            alt={`${app_name || LANDING_COPY.brand.name} logo`}
-            width={104}
-            height={40}
-            unoptimized
-            className="h-7.5 object-contain"
-          />
+          <WajobabLogo variant="dark" size="md" animated />
           <span className="hidden xl:inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-400/30 text-[10px] font-bold tracking-wide text-emerald-300">
             {pick(LANDING_COPY.brand.concernOf)}
           </span>
@@ -337,14 +326,7 @@ const Header = ({ isColor: _isColor }: { isColor?: boolean }) => {
                 <div className="flex items-center justify-between px-5 pt-5 pb-5 border-b border-white/10">
                   <div className="flex flex-col gap-1">
                     <Link href="/" onClick={() => setIsMenuOpen(false)}>
-                      <Images
-                        src={logoUrl}
-                        alt={`${app_name || LANDING_COPY.brand.name} logo`}
-                        width={92}
-                        height={34}
-                        unoptimized
-                        className="h-7 object-contain"
-                      />
+                      <WajobabLogo variant="dark" size="sm" animated={false} />
                     </Link>
                     <span className="text-[10px] font-semibold text-emerald-300">
                       {pick(LANDING_COPY.brand.concernOf)}

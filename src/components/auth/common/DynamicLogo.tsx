@@ -10,7 +10,7 @@ import { getUrlWithBasePath } from "@/src/utils";
 const API_URL = process.env.NEXT_PUBLIC_STORAGE_URL ?? "";
 
 const resolveUrl = (url?: string): string => {
-  if (!url || url.length <= 0) return getUrlWithBasePath("/assets/logos/logo3.png");
+  if (!url || url.length <= 0) return getUrlWithBasePath("/assets/logos/wajobab-logo-dark.svg");
   if (url.startsWith("http://") || url.startsWith("https://") || url.startsWith("data:")) {
     return getUrlWithBasePath(url);
   }

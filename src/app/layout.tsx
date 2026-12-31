@@ -46,6 +46,9 @@ export const metadata: Metadata = {
   title: "Wajobab.chat | AI Voice, WhatsApp Automation & Sales CRM — A Concern of Nibiz Soft",
   description:
     "All-in-One CRM, Official WhatsApp Cloud API Chatbot, AI Voice Calling (SIP/PBX/Twilio), Email & SMS Automation Platform — A Concern of Nibiz Soft.",
+  icons: {
+    icon: "/assets/logos/wajobab-mark.svg",
+  },
 };
 
 export default async function RootLayout({ children }: { children: ReactNode }) {

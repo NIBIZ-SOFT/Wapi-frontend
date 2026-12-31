@@ -103,7 +103,7 @@ export default function WorkspacePage() {
     if (!mounted) return null;
     const isDark = theme === "dark";
     const url = isDark ? logo_dark_url : logo_light_url;
-    if (!url) return getUrlWithBasePath("/assets/logos/logo1.png");
+    if (!url) return getUrlWithBasePath(isDark ? "/assets/logos/wajobab-logo-dark.svg" : "/assets/logos/wajobab-logo-light.svg");
 
     const API_URL = process.env.NEXT_PUBLIC_STORAGE_URL ?? "";
     if (url.startsWith("http://") || url.startsWith("https://") || url.startsWith("data:")) {

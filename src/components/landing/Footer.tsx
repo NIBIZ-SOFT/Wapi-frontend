@@ -1,12 +1,11 @@
 "use client";
 
-import Logo3 from "@/public/assets/logos/logo3.png";
 import { ROUTES } from "@/src/constants";
 import { LANDING_COPY } from "@/src/data/wajobabLandingData";
 import { Button } from "@/src/elements/ui/button";
 import { useGetPublicPagesQuery } from "@/src/redux/api/pageApi";
 import { useAppSelector } from "@/src/redux/hooks";
-import Images from "@/src/shared/Image";
+import WajobabLogo from "../shared/WajobabLogo";
 import { Facebook, Globe, Instagram, Linkedin, Twitter } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -28,7 +27,6 @@ const Footer: React.FC<FooterProps> = ({ data }) => {
 
   const socialLinks = data?.social_links && data.social_links[0] ? data.social_links[0] : null;
   const { isAuthenticated, user } = useAppSelector((state) => state.auth);
-  const { app_name, logo_dark_url } = useAppSelector((state) => state.setting);
 
   const scrollToSection = (id: string) => {
     const el = document.getElementById(id);
@@ -64,14 +62,7 @@ const Footer: React.FC<FooterProps> = ({ data }) => {
           {/* Brand Column */}
           <div className={`${publicPages.length > 0 ? "lg:col-span-4" : "lg:col-span-6"} space-y-5`}>
             <div className="flex flex-wrap items-center gap-3">
-              <Images
-                src={logo_dark_url || Logo3}
-                alt={`${app_name || LANDING_COPY.brand.name} logo`}
-                className="h-8 object-contain"
-                width={108}
-                height={40}
-                unoptimized
-              />
+              <WajobabLogo variant="dark" size="lg" animated />
               <span className="inline-flex items-center px-3 py-1 rounded-full bg-emerald-500/15 border border-emerald-400/30 text-[11px] font-bold text-emerald-300">
                 {pick(LANDING_COPY.brand.concernOf)}
               </span>

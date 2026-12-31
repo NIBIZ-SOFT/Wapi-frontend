@@ -821,4 +821,4 @@ export const stepsFallback = [
     { question: "What field types are available in the form builder?", answer: "The visual builder supports Text Input, Text Area, Number, Email, Phone, Dropdown, Single Choice (radio), Checkbox, and Date Picker. Each field can be configured with a display label, placeholder text, and required validation toggle." }
   ];
 
-  export const DEFAULT_FAVICON = "/assets/logos/sidebarLogo.png";
+  export const DEFAULT_FAVICON = "/assets/logos/wajobab-mark.svg";
