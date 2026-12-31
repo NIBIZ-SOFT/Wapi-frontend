@@ -1,33 +1,94 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
 
 import { ROUTES } from "@/src/constants";
 import { DEFAULT_BILLING_TABS, PRICE_SUFFIX } from "@/src/data/landing";
+import { LANDING_COPY, SolutionLineItem } from "@/src/data/wajobabLandingData";
+import { Button } from "@/src/elements/ui/button";
 import { useAppSelector } from "@/src/redux/hooks";
 import CurrencyValue from "@/src/shared/CurrencyValue";
-import { ArrowRight, Check, Crown, X } from "lucide-react";
+import {
+  ArrowRight,
+  Calculator,
+  Check,
+  CheckCircle2,
+  ClipboardCheck,
+  Cpu,
+  Crown,
+  Layers,
+  MessageCircle,
+  Sparkles,
+  X,
+} from "lucide-react";
+import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { useRouter } from "next/navigation";
-import React, { useState } from "react";
+import React, { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { PricingPlanProps } from "../../types/landingPage";
-import { Button } from "@/src/elements/ui/button";
+import { useLandingLocale } from "./LandingLocaleContext";
 
+const formatBdt = (amount: number) => `৳${amount.toLocaleString("en-IN")}`;
 
-// ─── Billing cycle types
-
-const getHeaderPillBg = (idx: number, name: string): string => {
-  const n = name.toLowerCase();
-  if (n.includes("pro") || n.includes("plus") || idx === 1)
-    return "bg-sky-500 text-white shadow-sky-500/20";
-  if (n.includes("ultimate") || n.includes("enterprise") || idx === 2)
-    return "bg-amber-500 text-white shadow-amber-500/25";
-  return "bg-emerald-500 text-white shadow-emerald-500/20";
+const dispatchQuoteSelection = (subject: string, message: string) => {
+  if (typeof window !== "undefined") {
+    window.dispatchEvent(
+      new CustomEvent("wajobab:select-package", { detail: { subject, message } })
+    );
+  }
+  const el = document.getElementById("contact");
+  if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
 };
 
 const PricingPlan: React.FC<PricingPlanProps> = ({ data }) => {
   const router = useRouter();
+  const prefersReducedMotion = useReducedMotion();
+  const { locale, pick } = useLandingLocale();
+  const { isAuthenticated, user } = useAppSelector((state) => state.auth);
+  const { t } = useTranslation();
 
-  const billingTabs = React.useMemo(() => {
-    if (data.tabs && data.tabs.length > 0) {
+  const hasDbPlans = (data?.plans || []).length > 0;
+  const [viewMode, setViewMode] = useState<"starter" | "calculator" | "saas">("starter");
+  const [activeGroupId, setActiveGroupId] = useState<string>("crm");
+
+  // Default selected calculator items (Base CRM + Initial Setup)
+  const [selectedIds, setSelectedIds] = useState<Record<string, boolean>>({
+    "crm-base": true,
+    "setup-initial": true,
+  });
+
+  const toggleItem = (item: SolutionLineItem) => {
+    if (item.selectable === false) return;
+    setSelectedIds((prev) => ({
+      ...prev,
+      [item.id]: !prev[item.id],
+    }));
+  };
+
+  // Live calculation across all modules
+  const calcTotals = useMemo(() => {
+    let monthly = 0;
+    let onetime = 0;
+    const pickedNames: string[] = [];
+
+    LANDING_COPY.moduleGroups.forEach((group) => {
+      group.items.forEach((item) => {
+        if (selectedIds[item.id]) {
+          if (item.chargeKind === "onetime") {
+            onetime += item.priceBdt;
+          } else {
+            monthly += item.priceBdt;
+          }
+          pickedNames.push(pick(item.name));
+        }
+      });
+    });
+
+    return { monthly, onetime, pickedNames };
+  }, [selectedIds, locale]);
+
+  // Existing DB SaaS table helpers (kept intact when user picks "SaaS Plans")
+  const billingTabs = useMemo(() => {
+    if (data?.tabs && data.tabs.length > 0) {
       return data.tabs.map((tab: any) => ({
         id: tab.key,
         label: tab.value,
@@ -35,387 +96,746 @@ const PricingPlan: React.FC<PricingPlanProps> = ({ data }) => {
       }));
     }
     return DEFAULT_BILLING_TABS;
-  }, [data.tabs]);
+  }, [data?.tabs]);
 
-  const [activeTabIndex, setActiveTabIndex] = useState<number>(() => {
-    if (!data.tabs || data.tabs.length === 0) {
-      return 0;
-    }
-    const availableCycles = new Set(
-      (data.plans || [])
-        .map((p) => (p._id?.billing_cycle || "monthly").toLowerCase())
-        .filter(Boolean),
-    );
-    const foundIndex = data.tabs.findIndex((tab: any) =>
-      availableCycles.has((tab.key || "").toLowerCase()),
-    );
-    return foundIndex !== -1 ? foundIndex : 0;
-  });
-
-  const billingTab = React.useMemo(() => {
-    return billingTabs[activeTabIndex]?.id || "monthly";
-  }, [billingTabs, activeTabIndex]);
-
-  React.useEffect(() => {
-    if (activeTabIndex >= billingTabs.length) {
-      setActiveTabIndex(0);
-    }
-  }, [billingTabs, activeTabIndex]);
-
+  const [activeTabIndex, setActiveTabIndex] = useState<number>(0);
   const [isExpanded, setIsExpanded] = useState(false);
-  const { isAuthenticated, user } = useAppSelector((state) => state.auth);
-  const { t } = useTranslation();
+  const billingTab = billingTabs[activeTabIndex]?.id || "monthly";
 
-  const DEFAULT_VISIBLE = 10;
+  const dbPlans = useMemo(() => {
+    return (data?.plans || [])
+      .filter((p) => (p._id?.billing_cycle || "monthly").toLowerCase() === billingTab.toLowerCase())
+      .map((p, idx) => {
+        const planDoc = p._id;
+        if (!planDoc) return null;
+        const formattedFeatures = Object.entries(planDoc.features || {})
+          .filter(([key]) => !["_id", "id", "__v"].includes(key))
+          .map(([key, value]) => ({
+            key,
+            label: t(`plan_features_${key}`, key.replace(/_/g, " ")),
+            value,
+          }));
+        return {
+          name: planDoc.name,
+          price: planDoc.price || 0,
+          currencyCode: planDoc.currency,
+          features: formattedFeatures,
+          enabledFeatures: planDoc.enabled_features || {},
+          is_featured: planDoc.is_featured,
+          originalIdx: idx,
+        };
+      })
+      .filter(Boolean);
+  }, [data?.plans, billingTab, t]);
 
-  // Filter & map plans for the active billing tab
-  const plans = (data.plans || [])
-    .filter((p) => {
-      const cycle = (p._id?.billing_cycle || "monthly").toLowerCase();
-      return cycle === billingTab.toLowerCase();
-    })
-    .map((p, idx) => {
-      const planDoc = p._id;
-      if (!planDoc) return null;
+  const activeGroup =
+    LANDING_COPY.moduleGroups.find((g) => g.id === activeGroupId) ||
+    LANDING_COPY.moduleGroups[0];
 
-      const formattedFeatures = Object.entries(planDoc.features || {})
-        .filter(([key]) => !["_id", "id", "__v"].includes(key))
-        .map(([key, value]) => ({
-          key,
-          label: t(`plan_features_${key}`, key.replace(/_/g, " ")),
-          value,
-        }));
-
-      return {
-        name: planDoc.name,
-        price: planDoc.price || 0,
-        currencyCode: planDoc.currency,
-        features: formattedFeatures,
-        enabledFeatures: planDoc.enabled_features || {},
-        is_featured: planDoc.is_featured,
-        originalIdx: idx,
-      };
-    })
-    .filter(Boolean);
-
-  // Highlighted (featured) plan logic
-  const featuredCount = plans.filter((p) => p?.is_featured).length;
-  let highlightedIndex = -1;
-  if (featuredCount === 1) {
-    highlightedIndex = plans.findIndex((p) => p?.is_featured);
-  } else if (plans.length > 0) {
-    const proIdx = plans.findIndex((p) => p?.name.toLowerCase() === "pro");
-    highlightedIndex = proIdx !== -1 ? proIdx : Math.floor(plans.length / 2);
-  }
-
-  const getFeatureInfoForPlan = (plan: any, label: string) => {
-    const feature = plan.features.find((f: any) => f.label === label);
-    if (!feature) return { value: undefined, isDisabled: true };
-
-    const { key, value } = feature;
-    let isDisabled = false;
-
-    // Check if the toggle in enabledFeatures is explicitly false/disabled
-    if (plan.enabledFeatures && key in plan.enabledFeatures) {
-      if (!plan.enabledFeatures[key]) {
-        isDisabled = true;
-      }
-    }
-
-    // Check if boolean is false
-    if (typeof value === "boolean" && !value) {
-      isDisabled = true;
-    }
-
-    let displayValue = value;
-    if (value === 0 || value === "0") {
-      if (plan.enabledFeatures && plan.enabledFeatures[key] === true) {
-        displayValue = "Unlimited";
-        isDisabled = false;
-      } else if (!plan.enabledFeatures || plan.enabledFeatures[key] === undefined) {
-        if (key === "workspaces" || key === "contacts" || key === "conversations") {
-          displayValue = "Unlimited";
-          isDisabled = false;
-        } else {
-          isDisabled = true;
-        }
-      } else {
-        isDisabled = true;
-      }
-    }
-
-    return { value: displayValue, isDisabled };
-  };
-
-  // All unique feature labels across visible plans, keeping only those that are enabled in at least one plan
-  const allFeatureLabels = Array.from(
-    new Set(plans.flatMap((plan) => plan!.features.map((f) => f.label))),
-  ).filter((label) => {
-    return plans.some((plan) => {
-      const { isDisabled } = getFeatureInfoForPlan(plan, label);
-      return !isDisabled;
-    });
-  });
-
-  const renderFeatureValue = (value: any, isDisabled: boolean) => {
-    if (isDisabled) {
-      return (
-        <span className="bg-rose-100 text-rose-700 text-[10px] font-black p-2 rounded-full inline-block">
-          <X size={16} />
-        </span>
-      );
-    }
-    if (value === "Unlimited") {
-      return (
-        <span className="text-xs md:text-sm font-black text-emerald-600 bg-emerald-50 dark:bg-emerald-950/30 px-2.5 py-1 rounded-md border border-emerald-200 dark:border-emerald-800">
-          Unlimited
-        </span>
-      );
-    }
-    if (typeof value === "boolean") {
-      return value ? (
-        <span className="bg-emerald-100 text-emerald-700 text-[10px] font-black p-2 rounded-full inline-block">
-          <Check size={16} />
-        </span>
-      ) : (
-        <span className="bg-rose-100 text-rose-700 text-[10px] font-black p-2 rounded-full inline-block">
-          <X size={16} />
-        </span>
-      );
-    }
-    if (value === null || value === undefined)
-      return <span className="text-slate-400 font-semibold">—</span>;
-    return <span className="text-sm font-bold text-slate-800">{value}</span>;
-  };
-
-  const handleChoosePlan = () => {
-    if (isAuthenticated) {
-      router.push(user?.role === "agent" ? ROUTES.WAChat : ROUTES.BillingPlans);
-    } else {
-      router.push(ROUTES.Login);
-    }
+  const openWhatsAppQuote = (summaryText: string) => {
+    const encoded = encodeURIComponent(summaryText);
+    window.open(`https://wa.me/${LANDING_COPY.brand.rawPhone}?text=${encoded}`, "_blank", "noopener,noreferrer");
   };
 
   return (
-    <section
-      id="pricing"
-      className="py-[calc(20px+(50-20)*((100vw-320px)/(1920-320)))] bg-gray-50"
-    >
-      <div className="max-w-[1435px] mx-auto px-4 sm:px-6 lg:px-8">
+    <section id="pricing" className="py-16 lg:py-24 bg-white">
+      <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 space-y-16">
         {/* Section Header */}
-        <div className="text-center max-w-3xl mx-auto mb-[calc(16px+(48-16)*((100vw-320px)/(1920-320)))]">
-          <span className="inline-block text-[12px] font-bold text-primary bg-primary/10 px-4 py-1.5 rounded-full mb-4">
-            {data.badge || "PRICING"}
+        <motion.div
+          initial={prefersReducedMotion ? false : { opacity: 0, y: 20 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, margin: "-50px" }}
+          transition={{ duration: 0.45 }}
+          className="text-center max-w-3xl mx-auto"
+        >
+          <span className="inline-flex items-center gap-1.5 text-xs font-bold text-primary bg-primary/10 px-4 py-1.5 rounded-full mb-4">
+            <Layers size={13} />
+            {pick(LANDING_COPY.pricingHeader.badge)}
           </span>
-          <h2 className="text-[calc(20px+(36-20)*((100vw-320px)/(1920-320)))] font-black text-slate-900 mb-[calc(14px+(24-14)*((100vw-320px)/(1920-320)))] leading-tight">
-            {data.title || "Simple, Transparent Pricing"}
+          <h2 className="text-2xl sm:text-3xl lg:text-[40px] font-black text-slate-900 mb-4 leading-tight">
+            {pick(LANDING_COPY.pricingHeader.title)}
           </h2>
-          <p className="text-[17px] text-slate-600 leading-relaxed">
-            {data.description ||
-              "Choose the perfect plan for your business size and needs."}
+          <p className="text-base sm:text-[17px] text-slate-600 leading-relaxed">
+            {pick(LANDING_COPY.pricingHeader.description)}
           </p>
+        </motion.div>
 
-          <div className="mt-8 inline-flex items-center p-1 bg-white border border-slate-200 rounded-xl shadow-sm gap-1">
-            {billingTabs.map((tab, idx) => (
-              <Button variant="unstyled"
-                key={`${tab.id}-${idx}`}
-                type="button"
-                onClick={() => {
-                  setActiveTabIndex(idx);
-                  setIsExpanded(false);
-                }}
-                className={`relative px-6 py-2 rounded-lg text-sm font-bold transition-all duration-200 cursor-pointer ${
-                  activeTabIndex === idx
-                    ? "bg-primary text-white shadow-md shadow-primary/20"
-                    : "text-slate-500 hover:text-slate-800 hover:bg-slate-50"
-                }`}
-              >
-                {tab.label}
-                {tab.badge && (
-                  <span className="absolute -top-2.5 -right-2 text-[9px] font-black bg-amber-400 text-white px-1.5 py-0.5 rounded-full leading-none">
-                    {tab.badge}
+        {/* 3-Part Pricing Transparency Cards */}
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+          {LANDING_COPY.pricingHeader.threeParts.map((part, idx) => (
+            <motion.div
+              key={part.step}
+              initial={prefersReducedMotion ? false : { opacity: 0, y: 16 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              transition={{ duration: 0.35, delay: idx * 0.08 }}
+              className="rounded-2xl p-6 bg-emerald-50/50 border border-emerald-100 flex items-start gap-4"
+            >
+              <div className="w-10 h-10 rounded-xl bg-primary text-white font-black text-sm flex items-center justify-center shrink-0 shadow-sm">
+                {part.step}
+              </div>
+              <div>
+                <h3 className="text-base font-extrabold text-slate-900 mb-1">
+                  {pick(part.title)}
+                </h3>
+                <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
+                  {pick(part.desc)}
+                </p>
+              </div>
+            </motion.div>
+          ))}
+        </div>
+
+        {/* Mode Switcher */}
+        <div className="flex justify-center">
+          <div className="inline-flex flex-wrap items-center justify-center p-1.5 bg-slate-100 border border-slate-200 rounded-2xl gap-1">
+            {[
+              {
+                id: "starter" as const,
+                icon: <Sparkles size={15} />,
+                label: locale === "bn" ? "স্টার্টার প্যাকেজসমূহ (A–E)" : "Starter Packages (A–E)",
+              },
+              {
+                id: "calculator" as const,
+                icon: <Calculator size={15} />,
+                label:
+                  locale === "bn"
+                    ? "কাস্টম মডিউল ও ক্যালকুলেটর (১–৭)"
+                    : "Modular Breakdown & Calculator (1–7)",
+              },
+              ...(hasDbPlans
+                ? [
+                    {
+                      id: "saas" as const,
+                      icon: <Crown size={15} />,
+                      label: locale === "bn" ? "সাবস্ক্রিপশন প্ল্যান" : "SaaS Plans",
+                    },
+                  ]
+                : []),
+            ].map((tab) => {
+              const isActive = viewMode === tab.id;
+              return (
+                <button
+                  key={tab.id}
+                  type="button"
+                  onClick={() => setViewMode(tab.id)}
+                  className={`relative px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-2 transition-colors cursor-pointer ${
+                    isActive ? "text-white" : "text-slate-600 hover:text-slate-900"
+                  }`}
+                >
+                  {isActive && (
+                    <motion.span
+                      layoutId="pricing-view-pill"
+                      transition={
+                        prefersReducedMotion
+                          ? { duration: 0 }
+                          : { type: "spring", stiffness: 400, damping: 30 }
+                      }
+                      className="absolute inset-0 rounded-xl bg-primary shadow-md shadow-primary/20 -z-0"
+                    />
+                  )}
+                  <span className="relative z-10 flex items-center gap-1.5">
+                    {tab.icon}
+                    {tab.label}
                   </span>
-                )}
-              </Button>
-            ))}
+                </button>
+              );
+            })}
           </div>
         </div>
 
-        {plans.length === 0 ? (
-          <div className="text-center py-16">
-            <p className="text-slate-400 font-semibold text-base">
-              No plans available for this billing cycle.
-            </p>
-          </div>
-        ) : (
-          <div className="w-full overflow-x-auto table-custom-scrollbar rounded-lg border border-slate-200 bg-white shadow-xl shadow-slate-100">
-            <table className="w-full border-collapse min-w-max text-left">
-              <thead>
-                <tr className="border-b border-slate-200">
-                  {/* Feature Label Header */}
-                  <th className="p-4 md:p-6 min-w-[130px] w-[130px] md:min-w-[250px] md:w-[250px] bg-slate-50 bg-clip-padding font-black text-slate-800 text-xs md:text-base sticky left-0 z-20">
-                    Features Comparison
-                  </th>
-
-                  {plans.map((plan, idx) => {
-                    const isFeatured = idx === highlightedIndex;
-                    return (
-                      <th
-                        key={idx}
-                        className="p-4 md:p-8 min-w-[220px] w-[220px] md:min-w-[280px] md:w-[280px] text-center bg-white border-r border-slate-200! last:border-r-0 align-top"
-                      >
-                        <div className="flex flex-col items-center">
-                          <h3 className="text-lg font-black text-slate-900 mb-1 flex items-center justify-center gap-1.5">
-                            {plan!.name}
-                            {isFeatured && (
-                              <span className="inline-flex items-center justify-center bg-amber-500 text-white w-5 h-5 rounded-full shadow-md shadow-amber-500/25">
-                                <Crown
-                                  size={11}
-                                  className="fill-white text-white"
-                                />
-                              </span>
-                            )}
-                          </h3>
-                          <p className="text-sm text-slate-400 break-all whitespace-normal line-clamp-2 font-semibold mb-6">
-                            {isFeatured
-                              ? "Customized solutions"
-                              : "Perfect for small teams"}
-                          </p>
-
-                          {/* Pricing Badge */}
-                          <div
-                            className={`inline-flex items-center gap-1.5 py-3! px-8! rounded-lg text-lg font-extrabold shadow-lg ${getHeaderPillBg(idx, plan!.name)}`}
-                          >
-                            <CurrencyValue
-                              amount={plan!.price}
-                              fromCode={plan!.currencyCode?.code}
-                              className="font-black text-white"
-                              fallbackSymbol={
-                                plan!.currencyCode === "INR" ? "₹" : "$"
-                              }
-                            />
-                            <span className="text-xs opacity-90 tracking-wide font-bold">
-                              {PRICE_SUFFIX[billingTab.toLowerCase()] || ""}
-                            </span>
-                          </div>
-                        </div>
-                      </th>
-                    );
-                  })}
-                </tr>
-              </thead>
-
-              <tbody>
-                {(isExpanded
-                  ? allFeatureLabels
-                  : allFeatureLabels.slice(0, DEFAULT_VISIBLE)
-                ).map((label) => (
-                  <tr
-                    key={label}
-                    className="border-b border-slate-200 hover:bg-slate-50/30 transition-colors last:border-b-0"
+        {/* VIEW 1: STARTER PACKAGES (A - E) */}
+        <AnimatePresence mode="wait">
+          {viewMode === "starter" && (
+            <motion.div
+              key="starter"
+              initial={prefersReducedMotion ? false : { opacity: 0, y: 12 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -8 }}
+              transition={{ duration: 0.25 }}
+              className="space-y-10"
+            >
+              <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-5 gap-5 items-stretch">
+                {LANDING_COPY.starterPackages.map((pkg, idx) => (
+                  <motion.div
+                    id={pkg.id}
+                    key={pkg.id}
+                    initial={prefersReducedMotion ? false : { opacity: 0, y: 18 }}
+                    whileInView={{ opacity: 1, y: 0 }}
+                    viewport={{ once: true }}
+                    transition={{ duration: 0.35, delay: idx * 0.06 }}
+                    whileHover={prefersReducedMotion ? undefined : { y: -4 }}
+                    className={`relative rounded-2xl p-6 flex flex-col justify-between border transition-all ${
+                      pkg.popular
+                        ? "bg-slate-900 text-white border-emerald-500 shadow-2xl shadow-emerald-950/20"
+                        : "bg-white text-slate-900 border-slate-200 shadow-sm hover:border-primary/50 hover:shadow-lg"
+                    }`}
                   >
-                    <td className="p-4 md:p-6 bg-slate-50 bg-clip-padding font-bold text-slate-700 text-xs md:text-sm border-r border-slate-200 capitalize sticky left-0 z-10">
-                      {label}
-                    </td>
-                    {plans.map((plan, idx) => {
-                      const { value, isDisabled } = getFeatureInfoForPlan(
-                        plan,
-                        label,
-                      );
-                      return (
-                        <td
-                          key={idx}
-                          className="p-4 md:p-6 text-center border-r border-slate-200 last:border-r-0"
+                    {pkg.badge && (
+                      <span
+                        className={`absolute -top-3 right-5 text-[10px] font-black tracking-wider px-3 py-1 rounded-full uppercase shadow-sm ${
+                          pkg.popular
+                            ? "bg-emerald-500 text-white"
+                            : "bg-amber-400 text-slate-900"
+                        }`}
+                      >
+                        {pick(pkg.badge)}
+                      </span>
+                    )}
+
+                    <div>
+                      <div className="flex items-center gap-2.5 mb-3">
+                        <span
+                          className={`w-8 h-8 rounded-lg font-black text-sm flex items-center justify-center ${
+                            pkg.popular
+                              ? "bg-emerald-500 text-white"
+                              : "bg-primary/10 text-primary"
+                          }`}
                         >
-                          {renderFeatureValue(value, isDisabled)}
-                        </td>
+                          {pkg.code}
+                        </span>
+                        <h3 className="text-lg font-black leading-tight">{pick(pkg.name)}</h3>
+                      </div>
+
+                      <p
+                        className={`text-xs leading-relaxed mb-5 ${
+                          pkg.popular ? "text-slate-300" : "text-slate-500"
+                        }`}
+                      >
+                        {pick(pkg.tagline)}
+                      </p>
+
+                      {/* Monthly Price */}
+                      <div
+                        className={`rounded-xl p-4 mb-3 ${
+                          pkg.popular ? "bg-white/10" : "bg-emerald-50/70 border border-emerald-100"
+                        }`}
+                      >
+                        <span
+                          className={`text-[11px] font-bold uppercase tracking-wide block mb-1 ${
+                            pkg.popular ? "text-emerald-300" : "text-primary"
+                          }`}
+                        >
+                          {pick(pkg.monthlyLabel)}
+                        </span>
+                        <div className="flex items-baseline gap-1.5">
+                          <span className="text-2xl font-black">
+                            {formatBdt(pkg.monthlyAmount)}
+                          </span>
+                          <span
+                            className={`text-xs font-semibold ${
+                              pkg.popular ? "text-slate-300" : "text-slate-500"
+                            }`}
+                          >
+                            {locale === "bn" ? "/মাস" : "/mo"}
+                          </span>
+                        </div>
+                        <p
+                          className={`text-[11px] mt-1.5 leading-snug ${
+                            pkg.popular ? "text-slate-300" : "text-slate-600"
+                          }`}
+                        >
+                          {pick(pkg.monthlyBreakdown)}
+                        </p>
+                      </div>
+
+                      {/* One-Time Setup Box */}
+                      <div
+                        className={`rounded-xl p-3.5 mb-5 border ${
+                          pkg.popular
+                            ? "bg-slate-800/70 border-slate-700"
+                            : "bg-slate-50 border-slate-200/80"
+                        }`}
+                      >
+                        <span
+                          className={`text-[10px] font-bold uppercase tracking-wide block ${
+                            pkg.popular ? "text-slate-400" : "text-slate-500"
+                          }`}
+                        >
+                          {pick(pkg.setupLabel)}
+                        </span>
+                        <div className="text-sm font-extrabold mt-0.5">
+                          {pick(pkg.setupAmountText)}
+                        </div>
+                        <p
+                          className={`text-[11px] mt-1 leading-snug ${
+                            pkg.popular ? "text-slate-400" : "text-slate-500"
+                          }`}
+                        >
+                          {pick(pkg.setupIncludes)}
+                        </p>
+                      </div>
+
+                      {/* Highlights */}
+                      <ul className="space-y-2.5 mb-6">
+                        {pkg.highlights.map((hl, i) => (
+                          <li key={i} className="flex items-start gap-2">
+                            <CheckCircle2
+                              size={15}
+                              className={`mt-0.5 shrink-0 ${
+                                pkg.popular ? "text-emerald-400" : "text-primary"
+                              }`}
+                            />
+                            <span
+                              className={`text-xs leading-snug ${
+                                pkg.popular ? "text-slate-200" : "text-slate-600"
+                              }`}
+                            >
+                              {pick(hl)}
+                            </span>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+
+                    <motion.button
+                      type="button"
+                      whileTap={prefersReducedMotion ? undefined : { scale: 0.97 }}
+                      onClick={() =>
+                        dispatchQuoteSelection(
+                          `Inquiry: Package ${pkg.code} — ${pkg.name.en}`,
+                          `I am interested in Package ${pkg.code} (${pkg.name.en}) — Monthly ${formatBdt(
+                            pkg.monthlyAmount
+                          )} + Setup ${pkg.setupAmountText.en}. Please share next steps.`
+                        )
+                      }
+                      className={`w-full h-11 rounded-xl font-bold text-xs sm:text-sm flex items-center justify-center gap-2 transition-colors cursor-pointer ${
+                        pkg.popular
+                          ? "bg-emerald-500 hover:bg-emerald-600 text-white shadow-lg shadow-emerald-500/25"
+                          : "bg-primary hover:bg-primary/90 text-white shadow-sm"
+                      }`}
+                    >
+                      <span>{pick(pkg.ctaLabel)}</span>
+                      <ArrowRight size={15} />
+                    </motion.button>
+                  </motion.div>
+                ))}
+              </div>
+
+              <div className="text-center">
+                <button
+                  type="button"
+                  onClick={() => setViewMode("calculator")}
+                  className="inline-flex items-center gap-2 text-sm font-bold text-primary hover:underline cursor-pointer"
+                >
+                  <Calculator size={16} />
+                  <span>
+                    {locale === "bn"
+                      ? "সব ফিচারের আলাদা দাম ও কাস্টম খরচ হিসাব দেখতে এখানে ক্লিক করুন →"
+                      : "Want itemized BDT pricing & AI token rates? Open Modular Calculator →"}
+                  </span>
+                </button>
+              </div>
+            </motion.div>
+          )}
+
+          {/* VIEW 2: MODULAR RATE BREAKDOWN (1-6) + LIVE CALCULATOR + TOKEN USAGE (7) */}
+          {viewMode === "calculator" && (
+            <motion.div
+              key="calculator"
+              initial={prefersReducedMotion ? false : { opacity: 0, y: 12 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -8 }}
+              transition={{ duration: 0.25 }}
+              className="space-y-12"
+            >
+              <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+                {/* Left 8 Cols: Module Selector + Line Items */}
+                <div className="lg:col-span-8 space-y-6">
+                  {/* Category Pills */}
+                  <div className="flex flex-wrap gap-2">
+                    {LANDING_COPY.moduleGroups.map((grp) => {
+                      const active = grp.id === activeGroup.id;
+                      return (
+                        <button
+                          key={grp.id}
+                          type="button"
+                          onClick={() => setActiveGroupId(grp.id)}
+                          className={`px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold border transition-all cursor-pointer ${
+                            active
+                              ? "bg-primary text-white border-primary shadow-sm"
+                              : "bg-slate-50 text-slate-700 border-slate-200 hover:border-primary/40"
+                          }`}
+                        >
+                          {pick(grp.title)}
+                        </button>
                       );
                     })}
-                  </tr>
-                ))}
+                  </div>
 
-                {/* View More / Less Toggle */}
-                {allFeatureLabels.length > DEFAULT_VISIBLE && (
-                  <tr className="border-b border-slate-200 bg-slate-50/20">
-                    <td
-                      colSpan={plans.length + 1}
-                      className="py-4 text-left relative"
-                    >
-                      <div className="sticky left-1/2 -translate-x-1/2 w-max z-20 inline-block">
-                        <Button variant="unstyled"
-                          onClick={() => setIsExpanded(!isExpanded)}
-                          className="inline-flex items-center gap-2 text-sm font-black text-primary hover:text-primary/80 bg-primary/5 hover:bg-primary/10 px-6 py-2.5 rounded-full transition-all cursor-pointer shadow-sm hover:shadow"
-                        >
-                          {isExpanded ? (
-                            <>
-                              <span>View Less</span>
-                              <svg
-                                width="14"
-                                height="14"
-                                viewBox="0 0 24 24"
-                                fill="none"
-                                stroke="currentColor"
-                                strokeWidth="3"
-                                strokeLinecap="round"
-                                strokeLinejoin="round"
+                  {/* Active Group Items Table */}
+                  <div className="rounded-2xl border border-slate-200 bg-white shadow-sm overflow-hidden">
+                    <div className="px-6 py-5 bg-slate-50 border-b border-slate-200">
+                      <h3 className="text-lg font-black text-slate-900">
+                        {pick(activeGroup.title)}
+                      </h3>
+                      <p className="text-xs sm:text-sm text-slate-600 mt-1">
+                        {pick(activeGroup.subtitle)}
+                      </p>
+                    </div>
+
+                    <div className="divide-y divide-slate-100">
+                      {activeGroup.items.map((item) => {
+                        const checked = !!selectedIds[item.id];
+                        return (
+                          <div
+                            key={item.id}
+                            onClick={() => toggleItem(item)}
+                            className={`px-6 py-4 flex items-center justify-between gap-4 transition-colors ${
+                              item.selectable !== false ? "cursor-pointer hover:bg-emerald-50/40" : ""
+                            } ${checked ? "bg-emerald-50/50" : ""}`}
+                          >
+                            <div className="flex items-start gap-3 min-w-0">
+                              <div
+                                className={`mt-0.5 w-5 h-5 rounded-md border flex items-center justify-center shrink-0 transition-colors ${
+                                  item.selectable === false
+                                    ? "bg-emerald-100 border-emerald-200 text-emerald-700"
+                                    : checked
+                                    ? "bg-primary border-primary text-white"
+                                    : "border-slate-300 bg-white"
+                                }`}
                               >
-                                <polyline points="18 15 12 9 6 15" />
-                              </svg>
-                            </>
-                          ) : (
-                            <>
-                              <span>
-                                View More (
-                                {allFeatureLabels.length - DEFAULT_VISIBLE} more
-                                features)
+                                {(checked || item.selectable === false) && <Check size={13} />}
+                              </div>
+                              <div>
+                                <p className="text-sm font-bold text-slate-900">
+                                  {pick(item.name)}
+                                </p>
+                                <span
+                                  className={`inline-block mt-1 text-[11px] font-semibold px-2 py-0.5 rounded-full ${
+                                    item.chargeKind === "onetime"
+                                      ? "bg-amber-50 text-amber-700 border border-amber-200"
+                                      : "bg-emerald-50 text-emerald-700 border border-emerald-200"
+                                  }`}
+                                >
+                                  {pick(item.chargeType)}
+                                </span>
+                              </div>
+                            </div>
+
+                            <div className="text-right shrink-0">
+                              <span className="text-sm sm:text-base font-black text-slate-900">
+                                {item.priceNote ? pick(item.priceNote) : formatBdt(item.priceBdt)}
                               </span>
-                              <svg
-                                width="14"
-                                height="14"
-                                viewBox="0 0 24 24"
-                                fill="none"
-                                stroke="currentColor"
-                                strokeWidth="3"
-                                strokeLinecap="round"
-                                strokeLinejoin="round"
-                              >
-                                <polyline points="6 9 12 15 18 9" />
-                              </svg>
-                            </>
-                          )}
-                        </Button>
-                      </div>
-                    </td>
-                  </tr>
-                )}
+                            </div>
+                          </div>
+                        );
+                      })}
+                    </div>
 
-                {/* Footer CTA Row */}
-                <tr className="bg-slate-50/10">
-                  <td className="p-4 md:p-8 border-r border-slate-200 bg-slate-50 bg-clip-padding sticky left-0 z-10" />
-                  {plans.map((_, idx) => (
-                    <td
-                      key={idx}
-                      className="p-4 md:p-8 text-center border-r border-slate-200 last:border-r-0"
+                    <div className="px-6 py-3.5 bg-emerald-50/60 border-t border-emerald-100 text-xs font-medium text-emerald-900">
+                      {pick(activeGroup.summaryNote)}
+                    </div>
+                  </div>
+                </div>
+
+                {/* Right 4 Cols: Sticky Live Estimate Summary */}
+                <div className="lg:col-span-4 lg:sticky lg:top-24 rounded-2xl bg-slate-900 text-white p-6 shadow-xl border border-slate-800 space-y-5">
+                  <div className="flex items-center justify-between border-b border-white/10 pb-4">
+                    <div>
+                      <span className="text-[11px] font-bold uppercase tracking-wider text-emerald-400">
+                        {locale === "bn" ? "লাইভ কাস্টম হিসাব" : "LIVE ESTIMATE"}
+                      </span>
+                      <h4 className="text-lg font-black mt-0.5">
+                        {locale === "bn" ? "আপনার নির্বাচিত সলিউশন" : "Your Custom Scope"}
+                      </h4>
+                    </div>
+                    <Calculator size={22} className="text-emerald-400" />
+                  </div>
+
+                  <div className="grid grid-cols-2 gap-3">
+                    <div className="rounded-xl bg-white/10 p-3.5">
+                      <span className="text-[11px] text-slate-300 block">
+                        {locale === "bn" ? "মাসিক মোট" : "Estimated Monthly"}
+                      </span>
+                      <span className="text-xl font-black text-emerald-400">
+                        {formatBdt(calcTotals.monthly)}
+                      </span>
+                    </div>
+                    <div className="rounded-xl bg-white/10 p-3.5">
+                      <span className="text-[11px] text-slate-300 block">
+                        {locale === "bn" ? "এককালীন সেটআপ" : "One-Time Setup"}
+                      </span>
+                      <span className="text-xl font-black text-amber-300">
+                        {formatBdt(calcTotals.onetime)}
+                      </span>
+                    </div>
+                  </div>
+
+                  <div className="space-y-1.5 max-h-44 overflow-y-auto custom-scrollbar pr-1">
+                    <p className="text-xs font-bold text-slate-400">
+                      {locale === "bn"
+                        ? `সিলেক্ট করা আইটেম (${calcTotals.pickedNames.length}):`
+                        : `Selected Items (${calcTotals.pickedNames.length}):`}
+                    </p>
+                    {calcTotals.pickedNames.map((n, i) => (
+                      <div key={i} className="flex items-center gap-2 text-xs text-slate-200">
+                        <Check size={12} className="text-emerald-400 shrink-0" />
+                        <span className="truncate">{n}</span>
+                      </div>
+                    ))}
+                  </div>
+
+                  <div className="space-y-2.5 pt-2">
+                    <Button
+                      onClick={() =>
+                        dispatchQuoteSelection(
+                          "Custom Modular Quote Request",
+                          `Selected Modules:\n- ${calcTotals.pickedNames.join(
+                            "\n- "
+                          )}\n\nEstimated Monthly: ${formatBdt(
+                            calcTotals.monthly
+                          )}\nOne-Time Setup: ${formatBdt(calcTotals.onetime)}`
+                        )
+                      }
+                      className="w-full h-11 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white font-bold text-sm cursor-pointer"
                     >
-                      <Button variant="unstyled"
-                        onClick={handleChoosePlan}
-                        className="group inline-flex items-center justify-between gap-6 border border-slate-200 hover:border-primary bg-white text-slate-800 font-extrabold text-sm py-2 pl-6 pr-2 rounded-lg transition-all cursor-pointer shadow-sm hover:shadow-md"
-                      >
-                        <span>Choose Plan</span>
-                        <div className="bg-primary group-hover:bg-primary/95 text-white w-8 h-8 rounded-lg flex items-center justify-center transition-all">
-                          <ArrowRight
-                            size={14}
-                            className="group-hover:translate-x-0.5 transition-transform text-white"
-                          />
-                        </div>
-                      </Button>
-                    </td>
+                      {locale === "bn" ? "কাস্টম কোটেশন পাঠান" : "Request Custom Quote"}
+                    </Button>
+                    <Button
+                      variant="outline"
+                      onClick={() =>
+                        openWhatsAppQuote(
+                          `Hello Nibiz Soft / Wajobab Team, I want a quote for:\nMonthly: ${formatBdt(
+                            calcTotals.monthly
+                          )}, One-Time Setup: ${formatBdt(
+                            calcTotals.onetime
+                          )}\nItems: ${calcTotals.pickedNames.join(", ")}`
+                        )
+                      }
+                      className="w-full h-10 rounded-xl border-white/20 bg-white/5 hover:bg-white/10 text-white font-semibold text-xs flex items-center justify-center gap-2 cursor-pointer"
+                    >
+                      <MessageCircle size={15} className="text-emerald-400" />
+                      <span>
+                        {locale === "bn" ? "WhatsApp-এ সরাসরি কথা বলুন" : "Chat on WhatsApp"}
+                      </span>
+                    </Button>
+                  </div>
+                </div>
+              </div>
+
+              {/* Section 7: AI Model & Variable Usage Cost Table */}
+              <div className="rounded-2xl border border-slate-200 bg-slate-50/70 p-6 sm:p-8">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-6">
+                  <div>
+                    <span className="inline-flex items-center gap-1.5 text-xs font-bold text-primary mb-1">
+                      <Cpu size={14} />
+                      {locale === "bn" ? "ভেরিয়েবল ব্যবহার খরচ" : "PAY-AS-YOU-GO USAGE"}
+                    </span>
+                    <h3 className="text-xl font-black text-slate-900">
+                      {pick(LANDING_COPY.aiUsageRates.title)}
+                    </h3>
+                    <p className="text-sm text-slate-600 mt-1">
+                      {pick(LANDING_COPY.aiUsageRates.description)}
+                    </p>
+                  </div>
+                </div>
+
+                <div className="overflow-x-auto rounded-xl border border-slate-200 bg-white">
+                  <table className="w-full text-left border-collapse">
+                    <thead>
+                      <tr className="bg-slate-50 border-b border-slate-200 text-xs font-extrabold text-slate-600 uppercase">
+                        <th className="px-5 py-3.5">
+                          {locale === "bn" ? "AI সার্ভিস" : "AI Service"}
+                        </th>
+                        <th className="px-5 py-3.5">Input Rate</th>
+                        <th className="px-5 py-3.5">Output Rate</th>
+                        <th className="px-5 py-3.5">Unit</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-slate-100 text-sm">
+                      {LANDING_COPY.aiUsageRates.rows.map((r, i) => (
+                        <tr key={i} className="hover:bg-slate-50/70">
+                          <td className="px-5 py-3 font-bold text-slate-800">{pick(r.service)}</td>
+                          <td className="px-5 py-3 font-mono font-bold text-emerald-700">{r.input}</td>
+                          <td className="px-5 py-3 font-mono font-bold text-slate-700">{r.output}</td>
+                          <td className="px-5 py-3 text-slate-500 font-medium">{r.unit}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+                <p className="text-xs text-slate-500 mt-4 leading-relaxed">
+                  {pick(LANDING_COPY.aiUsageRates.footnote)}
+                </p>
+              </div>
+            </motion.div>
+          )}
+
+          {/* VIEW 3: EXISTING DB SAAS PLANS TABLE (preserved for admin-created SaaS plans) */}
+          {viewMode === "saas" && hasDbPlans && (
+            <motion.div
+              key="saas"
+              initial={prefersReducedMotion ? false : { opacity: 0, y: 12 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -8 }}
+              transition={{ duration: 0.25 }}
+              className="space-y-8"
+            >
+              <div className="flex justify-center">
+                <div className="inline-flex items-center p-1 bg-slate-100 border border-slate-200 rounded-xl gap-1">
+                  {billingTabs.map((tab, idx) => (
+                    <Button
+                      variant="unstyled"
+                      key={`${tab.id}-${idx}`}
+                      type="button"
+                      onClick={() => {
+                        setActiveTabIndex(idx);
+                        setIsExpanded(false);
+                      }}
+                      className={`relative px-5 py-2 rounded-lg text-sm font-bold cursor-pointer ${
+                        activeTabIndex === idx
+                          ? "bg-primary text-white shadow-sm"
+                          : "text-slate-600 hover:text-slate-900"
+                      }`}
+                    >
+                      {tab.label}
+                    </Button>
                   ))}
-                </tr>
-              </tbody>
-            </table>
+                </div>
+              </div>
+
+              {dbPlans.length === 0 ? (
+                <p className="text-center text-slate-400 py-10 font-semibold">
+                  No SaaS plans available for this cycle.
+                </p>
+              ) : (
+                <div className="w-full overflow-x-auto rounded-2xl border border-slate-200 bg-white shadow-lg">
+                  <table className="w-full border-collapse min-w-max text-left">
+                    <thead>
+                      <tr className="border-b border-slate-200">
+                        <th className="p-5 bg-slate-50 font-black text-slate-800 text-sm">
+                          Features
+                        </th>
+                        {dbPlans.map((plan: any, idx: number) => (
+                          <th key={idx} className="p-6 text-center border-l border-slate-200">
+                            <div className="font-black text-lg text-slate-900 mb-2">
+                              {plan.name}
+                            </div>
+                            <div className="inline-flex items-center gap-1 bg-primary text-white px-5 py-2 rounded-lg font-black">
+                              <CurrencyValue
+                                amount={plan.price}
+                                fromCode={plan.currencyCode?.code}
+                                className="text-white"
+                                fallbackSymbol="$"
+                              />
+                              <span className="text-xs opacity-90">
+                                {PRICE_SUFFIX[billingTab.toLowerCase()] || ""}
+                              </span>
+                            </div>
+                          </th>
+                        ))}
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {Array.from(
+                        new Set(dbPlans.flatMap((p: any) => p.features.map((f: any) => f.label)))
+                      )
+                        .slice(0, isExpanded ? undefined : 10)
+                        .map((label: any) => (
+                          <tr key={label} className="border-b border-slate-100">
+                            <td className="p-4 bg-slate-50 font-semibold text-sm text-slate-700 capitalize">
+                              {label}
+                            </td>
+                            {dbPlans.map((plan: any, idx: number) => {
+                              const found = plan.features.find((f: any) => f.label === label);
+                              const val = found?.value;
+                              return (
+                                <td key={idx} className="p-4 text-center border-l border-slate-100">
+                                  {typeof val === "boolean" ? (
+                                    val ? (
+                                      <Check size={16} className="mx-auto text-emerald-600" />
+                                    ) : (
+                                      <X size={16} className="mx-auto text-rose-500" />
+                                    )
+                                  ) : (
+                                    <span className="font-bold text-sm text-slate-800">
+                                      {val === 0 ? "Unlimited" : val ?? "—"}
+                                    </span>
+                                  )}
+                                </td>
+                              );
+                            })}
+                          </tr>
+                        ))}
+                    </tbody>
+                  </table>
+                  <div className="p-5 flex items-center justify-between bg-slate-50 border-t border-slate-200">
+                    <button
+                      type="button"
+                      onClick={() => setIsExpanded(!isExpanded)}
+                      className="text-xs font-bold text-primary cursor-pointer"
+                    >
+                      {isExpanded ? "Show Fewer Features" : "Show All Features"}
+                    </button>
+                    <Button
+                      onClick={() =>
+                        router.push(
+                          isAuthenticated
+                            ? user?.role === "agent"
+                              ? ROUTES.WAChat
+                              : ROUTES.BillingPlans
+                            : ROUTES.Login
+                        )
+                      }
+                      className="bg-primary text-white font-bold text-xs px-5 h-9 rounded-lg cursor-pointer"
+                    >
+                      {pick(LANDING_COPY.nav.signIn)}
+                    </Button>
+                  </div>
+                </div>
+              )}
+            </motion.div>
+          )}
+        </AnimatePresence>
+
+        {/* Section 10: 7-Point Discovery Checklist */}
+        <div className="rounded-3xl bg-gradient-to-br from-slate-900 via-slate-900 to-emerald-950 text-white p-6 sm:p-10 shadow-xl">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+            <div className="lg:col-span-5 space-y-3">
+              <span className="inline-flex items-center gap-1.5 text-xs font-bold text-emerald-300 bg-emerald-500/15 border border-emerald-400/30 px-3 py-1 rounded-full">
+                <ClipboardCheck size={13} />
+                {pick(LANDING_COPY.discoveryChecklist.badge)}
+              </span>
+              <h3 className="text-2xl sm:text-3xl font-black leading-tight">
+                {pick(LANDING_COPY.discoveryChecklist.title)}
+              </h3>
+              <p className="text-sm text-slate-300 leading-relaxed">
+                {locale === "bn"
+                  ? "Nibiz Soft টিম আপনার এই ৭টি তথ্য যাচাই করে নিখুঁত এককালীন সেটআপ ও মাসিক বাজেট প্রস্তাব প্রস্তুত করবে।"
+                  : "Confirm these 7 details with our Nibiz Soft solutions team for an exact one-time & monthly proposal."}
+              </p>
+              <div className="pt-2">
+                <Button
+                  onClick={() =>
+                    dispatchQuoteSelection(
+                      "Discovery Call & Exact Proposal",
+                      "Please contact me to confirm workspace count, channels, voice provider (Twilio/PBX/SIP), and knowledge base scope."
+                    )
+                  }
+                  className="bg-emerald-500 hover:bg-emerald-600 text-white font-bold px-6 h-11 rounded-xl cursor-pointer inline-flex items-center gap-2"
+                >
+                  <span>{pick(LANDING_COPY.nav.bookDemo)}</span>
+                  <ArrowRight size={16} />
+                </Button>
+              </div>
+            </div>
+
+            <div className="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-3">
+              {LANDING_COPY.discoveryChecklist.items.map((q, idx) => (
+                <div
+                  key={idx}
+                  className="flex items-start gap-3 rounded-xl bg-white/5 border border-white/10 p-3.5"
+                >
+                  <span className="w-6 h-6 rounded-lg bg-emerald-500/20 text-emerald-300 font-black text-xs flex items-center justify-center shrink-0">
+                    {idx + 1}
+                  </span>
+                  <p className="text-xs sm:text-[13px] text-slate-200 leading-snug">{pick(q)}</p>
+                </div>
+              ))}
+            </div>
           </div>
-        )}
+        </div>
       </div>
     </section>
   );

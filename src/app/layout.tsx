@@ -2,7 +2,7 @@ import { AntdRegistry } from "@ant-design/nextjs-registry";
 import "@xyflow/react/dist/style.css";
 import type { Metadata } from "next";
 import { getServerSession } from "next-auth";
-import { Mona_Sans } from "next/font/google";
+import { Mona_Sans, Noto_Sans_Bengali } from "next/font/google";
 import NextTopLoader from "nextjs-toploader";
 import { ReactNode } from "react";
 import { Toaster } from "sonner";
@@ -31,13 +31,21 @@ const geistSans = Mona_Sans({
   subsets: ["latin"],
 });
 
+const notoBengali = Noto_Sans_Bengali({
+  variable: "--font-bengali",
+  subsets: ["bengali"],
+  weight: ["400", "500", "600", "700", "800"],
+});
+
 // const geistMono = Geist_Mono({
 //   variable: "--font-geist-mono",
 //   subsets: ["latin"],
 // });
 
 export const metadata: Metadata = {
-  description: "All-in-One WhatsApp Marketing & Automation Platform with CRM, Campaigns, Live Chat, Lead Generation, Business API SaaS Platform",
+  title: "Wajobab.chat | AI Voice, WhatsApp Automation & Sales CRM — A Concern of Nibiz Soft",
+  description:
+    "All-in-One CRM, Official WhatsApp Cloud API Chatbot, AI Voice Calling (SIP/PBX/Twilio), Email & SMS Automation Platform — A Concern of Nibiz Soft.",
 };
 
 export default async function RootLayout({ children }: { children: ReactNode }) {
@@ -49,7 +57,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
         <link rel="manifest" href={`${process.env.NEXT_PUBLIC_BASE_PATH || ""}/manifest.json`} />
         <link rel="apple-touch-icon" href={`${process.env.NEXT_PUBLIC_BASE_PATH || ""}/assets/logos/app.png`} />
       </head>
-      <body className={`${geistSans.variable} antialiased h-full custom-scrollbar`} suppressHydrationWarning>
+      <body className={`${geistSans.variable} ${notoBengali.variable} antialiased h-full custom-scrollbar`} suppressHydrationWarning>
         <ThemeProvider>
           <TooltipProvider>
             <ReduxProvider>

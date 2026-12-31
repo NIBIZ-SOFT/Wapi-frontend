@@ -1,5 +1,12 @@
 "use client";
 
+import Loading from "@/src/app/loading";
+import { ROUTES } from "@/src/constants";
+import { useTheme } from "next-themes";
+import { useRouter } from "next/navigation";
+import { useEffect } from "react";
+import { useGetLandingPageQuery } from "../../redux/api/landingPageApi";
+import { useAppSelector } from "../../redux/hooks";
 import Connect from "./Connect";
 import Faq from "./Faq";
 import Features from "./Features";
@@ -7,16 +14,10 @@ import Footer from "./Footer";
 import Header from "./Header";
 import Home from "./Home";
 import HowItWorks from "./HowItWorks";
+import { LandingLocaleProvider } from "./LandingLocaleContext";
 import PricingPlan from "./PricingPlan";
 import TapTop from "./TapTop";
 import Testimonial from "./Testimonial";
-import { useGetLandingPageQuery } from "../../redux/api/landingPageApi";
-import { useEffect } from "react";
-import { useTheme } from "next-themes";
-import Loading from "@/src/app/loading";
-import { useAppSelector } from "../../redux/hooks";
-import { useRouter } from "next/navigation";
-import { ROUTES } from "@/src/constants";
 
 const Landing = () => {
   const { data: landingData, isLoading, error } = useGetLandingPageQuery();
@@ -53,9 +54,7 @@ const Landing = () => {
         }
       };
 
-      // Run after a short delay to ensure DOM layout has completed
       const timer = setTimeout(handleScrollToHash, 300);
-
       window.addEventListener("hashchange", handleScrollToHash);
       return () => {
         clearTimeout(timer);
@@ -84,18 +83,20 @@ const Landing = () => {
   const data = landingData.data;
 
   return (
-    <div>
-      <Header />
-      <Home data={data.hero_section} />
-      <Features data={data.features_section} />
-      <HowItWorks data={data.platform_section} />
-      <PricingPlan data={data.pricing_section} />
-      <Testimonial data={data.testimonials_section} />
-      <Faq data={data.faq_section} />
-      <Connect data={data.contact_section} />
-      <Footer data={data.footer_section} />
-      <TapTop />
-    </div>
+    <LandingLocaleProvider>
+      <div>
+        <Header />
+        <Home data={data.hero_section} />
+        <Features data={data.features_section} />
+        <HowItWorks data={data.platform_section} />
+        <PricingPlan data={data.pricing_section} />
+        <Testimonial data={data.testimonials_section} />
+        <Faq data={data.faq_section} />
+        <Connect data={data.contact_section} />
+        <Footer data={data.footer_section} />
+        <TapTop />
+      </div>
+    </LandingLocaleProvider>
   );
 };
 

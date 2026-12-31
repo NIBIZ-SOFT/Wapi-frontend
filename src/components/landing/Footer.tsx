@@ -2,120 +2,136 @@
 
 import Logo3 from "@/public/assets/logos/logo3.png";
 import { ROUTES } from "@/src/constants";
+import { LANDING_COPY } from "@/src/data/wajobabLandingData";
+import { Button } from "@/src/elements/ui/button";
+import { useGetPublicPagesQuery } from "@/src/redux/api/pageApi";
 import { useAppSelector } from "@/src/redux/hooks";
 import Images from "@/src/shared/Image";
-import { Facebook, Instagram, Linkedin, Twitter, ArrowUp } from "lucide-react";
+import { Facebook, Globe, Instagram, Linkedin, Twitter } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import React from "react";
 import { FooterProps } from "../../types/landingPage";
-import { useGetPublicPagesQuery } from "@/src/redux/api/pageApi";
-import { FOOTEROPTIONS } from "@/src/data";
-import { Button } from "@/src/elements/ui/button";
-import { useTranslation } from "react-i18next";
+import { useLandingLocale } from "./LandingLocaleContext";
 
 const Footer: React.FC<FooterProps> = ({ data }) => {
-  const { t } = useTranslation();
   const router = useRouter();
+  const { locale, setLocale, pick } = useLandingLocale();
   const { data: publicPagesData } = useGetPublicPagesQuery();
   const allPublicPages = publicPagesData?.data?.pages || [];
 
   const legalSlugs = ["terms-and-conditions", "privacy-policy", "refund-policy"];
-  const publicPages = allPublicPages.filter((page) => !legalSlugs.includes(page.slug) && !page.system_reserved);
+  const publicPages = allPublicPages.filter(
+    (page) => !legalSlugs.includes(page.slug) && !page.system_reserved
+  );
   const legalPages = allPublicPages.filter((page) => legalSlugs.includes(page.slug));
 
-  const socialLinks = data.social_links && data.social_links[0] ? data.social_links[0] : null;
+  const socialLinks = data?.social_links && data.social_links[0] ? data.social_links[0] : null;
   const { isAuthenticated, user } = useAppSelector((state) => state.auth);
   const { app_name, logo_dark_url } = useAppSelector((state) => state.setting);
 
   const scrollToSection = (id: string) => {
-    const mapping: Record<string, string> = {
-      support: "contact",
-      home: "home",
-      features: "features",
-      pricing: "pricing",
-      testimonials: "testimonials",
-      faqs: "faqs",
-    };
-    const sectionId = mapping[id.toLowerCase()] || id.toLowerCase();
-    const el = document.getElementById(sectionId);
-
+    const el = document.getElementById(id);
     if (el) {
       el.scrollIntoView({ behavior: "smooth", block: "start" });
     } else {
-      router.push(`${ROUTES.Landing}/#${sectionId}`);
+      router.push(`${ROUTES.Landing}/#${id}`);
     }
   };
 
-  const scrollToTop = () => {
-    window.scrollTo({ top: 0, behavior: "smooth" });
-  };
+  const sectionLinks = [
+    { id: "home", label: pick(LANDING_COPY.nav.home) },
+    { id: "features", label: pick(LANDING_COPY.nav.features) },
+    { id: "how-it-works", label: pick(LANDING_COPY.nav.howItWorks) },
+    { id: "pricing", label: pick(LANDING_COPY.nav.pricing) },
+    { id: "faqs", label: pick(LANDING_COPY.nav.faq) },
+    { id: "contact", label: pick(LANDING_COPY.nav.contact) },
+  ];
 
   const socialLinksArray = [
-    { icon: <Twitter size={18} />, label: "Twitter", href: socialLinks?.twitter || "#" },
-    { icon: <Facebook size={18} />, label: "Facebook", href: socialLinks?.facebook || "#" },
-    { icon: <Instagram size={18} />, label: "Instagram", href: socialLinks?.instagram || "#" },
-    { icon: <Linkedin size={18} />, label: "LinkedIn", href: socialLinks?.linkedin || "#" },
-  ].filter((link) => link.href !== "#");
+    { icon: <Facebook size={17} />, label: "Facebook", href: socialLinks?.facebook || "#" },
+    { icon: <Linkedin size={17} />, label: "LinkedIn", href: socialLinks?.linkedin || "#" },
+    { icon: <Instagram size={17} />, label: "Instagram", href: socialLinks?.instagram || "#" },
+    { icon: <Twitter size={17} />, label: "Twitter", href: socialLinks?.twitter || "#" },
+  ].filter((link) => link.href && link.href !== "#" && !link.href.includes("wapi"));
 
   return (
     <footer className="relative bg-slate-900 text-white overflow-hidden">
-      {/* Background pattern */}
-      <div className="absolute inset-0 bg-gradient-to-br from-slate-900 via-slate-800 to-emerald-950 pointer-events-none" />
-      
-      <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-20 pb-8">
-        {/* Main Footer Content */}
+      <div className="absolute inset-0 bg-gradient-to-br from-slate-900 via-slate-900 to-emerald-950 pointer-events-none" />
+
+      <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-16 pb-8">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 pb-12 border-b border-white/10">
           {/* Brand Column */}
-          <div className={`${publicPages.length > 0 ? "lg:col-span-4" : "lg:col-span-6"} space-y-6`}>
-            <div className="flex items-center gap-3">
-              <Images src={logo_dark_url || Logo3} alt={`${app_name || t("app_name")} logo`} className="h-8 object-contain" width={100} height={40} />
+          <div className={`${publicPages.length > 0 ? "lg:col-span-4" : "lg:col-span-6"} space-y-5`}>
+            <div className="flex flex-wrap items-center gap-3">
+              <Images
+                src={logo_dark_url || Logo3}
+                alt={`${app_name || LANDING_COPY.brand.name} logo`}
+                className="h-8 object-contain"
+                width={108}
+                height={40}
+                unoptimized
+              />
+              <span className="inline-flex items-center px-3 py-1 rounded-full bg-emerald-500/15 border border-emerald-400/30 text-[11px] font-bold text-emerald-300">
+                {pick(LANDING_COPY.brand.concernOf)}
+              </span>
             </div>
-            
+
             <h3 className="text-xl lg:text-2xl font-black leading-tight">
-              {data.cta_title}
+              {pick(LANDING_COPY.footer.ctaTitle)}
             </h3>
-            
-            <p className="text-white/60 text-sm leading-relaxed">
-              {data.cta_description}
+
+            <p className="text-white/65 text-sm leading-relaxed">
+              {pick(LANDING_COPY.footer.ctaDescription)}
             </p>
 
-            {/* Social Links */}
-            <div className="flex items-center gap-3 pt-2">
-              {socialLinksArray.map(({ icon, label, href }) => (
-                <a
-                  key={label}
-                  href={href}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="flex items-center justify-center w-10 h-10 rounded-full bg-white/10 hover:bg-primary transition-all duration-300 hover:scale-110"
-                >
-                  {icon}
-                </a>
-              ))}
-            </div>
+            {socialLinksArray.length > 0 && (
+              <div className="flex items-center gap-3 pt-1">
+                {socialLinksArray.map(({ icon, label, href }) => (
+                  <a
+                    key={label}
+                    href={href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label={label}
+                    className="flex items-center justify-center w-9 h-9 rounded-full bg-white/10 hover:bg-primary transition-all"
+                  >
+                    {icon}
+                  </a>
+                ))}
+              </div>
+            )}
           </div>
 
           {/* Navigation Links */}
-          <div className={`${publicPages.length > 0 ? "lg:col-span-5 grid-cols-2" : "lg:col-span-3 grid-cols-1"} grid gap-8`}>
+          <div
+            className={`${
+              publicPages.length > 0 ? "lg:col-span-5 grid-cols-2" : "lg:col-span-3 grid-cols-1"
+            } grid gap-8`}
+          >
             <div>
-              <h4 className="text-xs font-bold uppercase tracking-widest text-white/40 mb-6">Sections</h4>
-              <div className="space-y-4">
-                {FOOTEROPTIONS.map((col, i) => (
+              <h4 className="text-xs font-bold uppercase tracking-widest text-white/40 mb-5">
+                {locale === "bn" ? "নেভিগেশন" : "Sections"}
+              </h4>
+              <div className="space-y-3">
+                {sectionLinks.map((col) => (
                   <a
-                    key={i}
-                    onClick={() => scrollToSection(col.toLowerCase())}
+                    key={col.id}
+                    onClick={() => scrollToSection(col.id)}
                     className="block text-sm text-white/70 hover:text-primary transition-colors cursor-pointer"
                   >
-                    {col}
+                    {col.label}
                   </a>
                 ))}
               </div>
             </div>
+
             {publicPages.length > 0 && (
               <div>
-                <h4 className="text-xs font-bold uppercase tracking-widest text-white/40 mb-6">Pages</h4>
-                <div className="space-y-4">
+                <h4 className="text-xs font-bold uppercase tracking-widest text-white/40 mb-5">
+                  {locale === "bn" ? "পেজসমূহ" : "Pages"}
+                </h4>
+                <div className="space-y-3">
                   {publicPages.map((page) => (
                     <Link
                       key={page._id}
@@ -130,40 +146,48 @@ const Footer: React.FC<FooterProps> = ({ data }) => {
             )}
           </div>
 
-          {/* CTA Buttons */}
-          <div className="lg:col-span-3">
-            <h4 className="text-xs font-bold uppercase tracking-widest text-white/40 mb-6">Get Started</h4>
+          {/* CTA + Language Toggle */}
+          <div className="lg:col-span-3 space-y-4">
+            <h4 className="text-xs font-bold uppercase tracking-widest text-white/40">
+              {locale === "bn" ? "শুরু করুন" : "Get Started"}
+            </h4>
             <div className="flex flex-col gap-3">
-              {data.cta_buttons?.map((btn, idx) => (
-                <Button
-                  key={idx}
-                  className={idx === 0 
-                    ? "h-12 bg-primary hover:bg-primary/90 text-white font-bold text-sm rounded-xl transition-all" 
-                    : "h-12 bg-transparent border-2 border-white/20 hover:bg-white/10 text-white font-bold text-sm rounded-xl transition-all"
+              <Button
+                className="h-11 bg-primary hover:bg-primary/90 text-white font-bold text-sm rounded-xl cursor-pointer"
+                onClick={() => {
+                  if (isAuthenticated) {
+                    const targetLink = user?.role === "agent" ? ROUTES.WAChat : ROUTES.Dashboard;
+                    router.push(targetLink);
+                  } else {
+                    router.push(ROUTES.Login);
                   }
-                  onClick={() => {
-                    if (isAuthenticated) {
-                      const isAgent = user?.role === "agent";
-                      const targetLink = isAgent ? ROUTES.WAChat : btn.link;
-                      router.push(targetLink);
-                    } else {
-                      router.push(ROUTES.Login);
-                    }
-                  }}
-                >
-                  {btn.text}
-                </Button>
-              ))}
+                }}
+              >
+                {isAuthenticated ? pick(LANDING_COPY.nav.dashboard) : pick(LANDING_COPY.hero.primaryCta)}
+              </Button>
+              <Button
+                className="h-11 bg-transparent border border-white/20 hover:bg-white/10 text-white font-bold text-sm rounded-xl cursor-pointer"
+                onClick={() => scrollToSection("pricing")}
+              >
+                {pick(LANDING_COPY.nav.pricing)}
+              </Button>
+
+              <button
+                type="button"
+                onClick={() => setLocale(locale === "bn" ? "en" : "bn")}
+                className="inline-flex items-center justify-center gap-2 text-xs font-semibold text-emerald-300 hover:text-emerald-200 pt-1 cursor-pointer"
+              >
+                <Globe size={14} />
+                <span>{locale === "bn" ? "Switch to English (International)" : "বাংলায় দেখুন (Bangladesh)"}</span>
+              </button>
             </div>
           </div>
         </div>
 
-        {/* Bottom Bar */}
-        <div className="pt-8 flex flex-col md:flex-row justify-between items-center gap-6">
-          <p className="text-sm text-white/50">
-            &copy; {data.copy_rights_text || `${app_name || t("app_name")} 2026. All Rights Reserved.`}
-          </p>
-          <div className="flex flex-wrap items-center gap-6">
+        {/* Bottom Copyright Bar */}
+        <div className="pt-8 flex flex-col md:flex-row justify-between items-center gap-4">
+          <p className="text-sm text-white/60">{pick(LANDING_COPY.footer.copyright)}</p>
+          <div className="flex flex-wrap items-center gap-5">
             {legalPages.map((page, index) => (
               <React.Fragment key={page._id}>
                 <Link
@@ -178,14 +202,6 @@ const Footer: React.FC<FooterProps> = ({ data }) => {
           </div>
         </div>
       </div>
-
-      {/* Back to Top */}
-      {/* <Button variant="unstyled"
-        onClick={scrollToTop}
-        className="absolute bottom-8 right-8 flex items-center justify-center w-12 h-12 rounded-full bg-primary hover:bg-primary/90 text-white shadow-lg transition-all hover:scale-110 active:scale-95"
-      >
-        <ArrowUp size={20} />
-      </Button> */}
     </footer>
   );
 };

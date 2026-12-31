@@ -27,7 +27,7 @@
  --page-body-bg: var(--page-body-bg);
  --color-background: var(--background);
  --color-foreground: var(--foreground);
- --font-sans: var(--font-mona-sans);
+ --font-sans: var(--font-mona-sans), var(--font-bengali), sans-serif;
  --light-border: var(--light-border);
  --dark-body: var(--dark-body);
  --light-background: var(--light-background);

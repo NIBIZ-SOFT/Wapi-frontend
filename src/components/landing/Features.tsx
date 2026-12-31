@@ -1,231 +1,151 @@
 "use client";
 
-import { ROUTES } from "@/src/constants";
-import { useAppSelector } from "@/src/redux/hooks";
-import { useRouter } from "next/navigation";
-import React, { useEffect, useRef } from "react";
+import { LANDING_COPY } from "@/src/data/wajobabLandingData";
+import { Button } from "@/src/elements/ui/button";
+import { ArrowRight, CheckCircle2, Sparkles } from "lucide-react";
+import { motion, useReducedMotion } from "motion/react";
+import React from "react";
 import Images from "../../shared/Image";
 import { FeaturesProps } from "../../types/landingPage";
-import { Button } from "@/src/elements/ui/button";
-import { getUrlWithBasePath } from "@/src/utils";
-import { ArrowRight, CheckCircle2 } from "lucide-react";
+import { useLandingLocale } from "./LandingLocaleContext";
 
-/** Hook: returns a ref that adds a visible class when element enters the viewport */
-function useScrollReveal<T extends HTMLElement>(opts?: IntersectionObserverInit) {
-  const ref = useRef<T>(null);
-  useEffect(() => {
-    const el = ref.current;
-    if (!el) return;
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (entry.isIntersecting) {
-          el.classList.add("reveal-visible");
-          observer.unobserve(el);
-        }
-      },
-      { threshold: 0.15, ...opts }
-    );
-    observer.observe(el);
-    return () => observer.disconnect();
-  }, []);
-  return ref;
-}
+const Features: React.FC<FeaturesProps> = () => {
+  const prefersReducedMotion = useReducedMotion();
+  const { pick } = useLandingLocale();
+  const features = LANDING_COPY.features;
 
-const Features: React.FC<FeaturesProps> = ({ data }) => {
-  const route = useRouter();
-  const { isAuthenticated, user } = useAppSelector((state) => state.auth);
-  const features = data.features || [];
-  const headerRef = useScrollReveal<HTMLDivElement>();
+  const scrollToPricing = () => {
+    const el = document.getElementById("pricing");
+    if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
+  };
 
   return (
-    <section id="features" className="py-12 lg:py-20 bg-white">
-      {/* Inline animation styles */}
-      <style>{`
-        .reveal-item {
-          opacity: 0;
-          transform: translateY(40px);
-          transition: opacity 0.65s cubic-bezier(.4,0,.2,1), transform 0.65s cubic-bezier(.4,0,.2,1);
-        }
-        .reveal-item.reveal-visible {
-          opacity: 1;
-          transform: translateY(0);
-        }
-        .reveal-left {
-          opacity: 0;
-          transform: translateX(-48px);
-          transition: opacity 0.7s cubic-bezier(.4,0,.2,1), transform 0.7s cubic-bezier(.4,0,.2,1);
-        }
-        .reveal-left.reveal-visible {
-          opacity: 1;
-          transform: translateX(0);
-        }
-        .reveal-right {
-          opacity: 0;
-          transform: translateX(48px);
-          transition: opacity 0.7s cubic-bezier(.4,0,.2,1), transform 0.7s cubic-bezier(.4,0,.2,1);
-        }
-        .reveal-right.reveal-visible {
-          opacity: 1;
-          transform: translateX(0);
-        }
-      `}</style>
-
+    <section id="features" className="py-16 lg:py-24 bg-white overflow-hidden">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Section Header */}
-        <div ref={headerRef} className="reveal-item text-center max-w-3xl mx-auto mb-[calc(20px+(80-20)*((100vw-320px)/(1920-320)))]">
-          <span className="inline-block text-[12px] font-bold text-primary bg-primary/10 px-4 py-1.5 rounded-full mb-4">
-            {data.badge || "FEATURES"}
+        <motion.div
+          initial={prefersReducedMotion ? false : { opacity: 0, y: 24 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, margin: "-60px" }}
+          transition={{ duration: 0.45 }}
+          className="text-center max-w-3xl mx-auto mb-16 lg:mb-20"
+        >
+          <span className="inline-flex items-center gap-1.5 text-xs font-bold text-primary bg-primary/10 px-4 py-1.5 rounded-full mb-4">
+            <Sparkles size={13} />
+            {pick(LANDING_COPY.featuresHeader.badge)}
           </span>
 
-          <h2 className="text-[calc(20px+(36-20)*((100vw-320px)/(1920-320)))] font-bold text-slate-900 mb-[calc(8px+(24-8)*((100vw-320px)/(1920-320)))] leading-tight">
-            {data.title}
+          <h2 className="text-2xl sm:text-3xl lg:text-[38px] font-black text-slate-900 mb-4 leading-tight">
+            {pick(LANDING_COPY.featuresHeader.title)}
           </h2>
 
-          <p className="text-[calc(14px+(17-14)*((100vw-320px)/(1920-320)))] text-slate-600 leading-relaxed">
-            {data.description}
+          <p className="text-base sm:text-[17px] text-slate-600 leading-relaxed">
+            {pick(LANDING_COPY.featuresHeader.description)}
           </p>
-        </div>
+        </motion.div>
 
-        {/* Feature Items — Alternating Layout with scroll reveal */}
-        <div className="space-y-24 lg:space-y-32">
+        {/* Feature Rows */}
+        <div className="space-y-20 lg:space-y-28">
           {features.map((feature, index) => {
             const isEven = index % 2 === 0;
             return (
-              <FeatureRow
+              <div
                 key={index}
-                feature={feature}
-                index={index}
-                isEven={isEven}
-                isAuthenticated={isAuthenticated}
-                user={user}
-                route={route}
-              />
+                className="grid grid-cols-1 lg:grid-cols-2 gap-10 lg:gap-14 items-center"
+              >
+                {/* Copy Column */}
+                <motion.div
+                  initial={
+                    prefersReducedMotion
+                      ? false
+                      : { opacity: 0, x: isEven ? -28 : 28 }
+                  }
+                  whileInView={{ opacity: 1, x: 0 }}
+                  viewport={{ once: true, margin: "-60px" }}
+                  transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
+                  className={!isEven ? "lg:order-2" : ""}
+                >
+                  <span className="inline-block text-[11px] font-extrabold tracking-wider uppercase text-primary bg-emerald-50 border border-emerald-200 px-3 py-1 rounded-full mb-4">
+                    {pick(feature.badge)}
+                  </span>
+
+                  <h3 className="text-2xl sm:text-3xl font-black text-slate-900 mb-4 leading-tight">
+                    {pick(feature.title)}
+                  </h3>
+
+                  <p className="text-[16px] text-slate-600 leading-relaxed mb-6">
+                    {pick(feature.description)}
+                  </p>
+
+                  <ul className="space-y-3">
+                    {feature.bullets.map((bullet, bIdx) => (
+                      <li key={bIdx} className="flex items-start gap-2.5">
+                        <CheckCircle2 className="w-5 h-5 text-primary mt-0.5 shrink-0" />
+                        <span className="text-sm sm:text-[15px] font-medium text-slate-700">
+                          {pick(bullet)}
+                        </span>
+                      </li>
+                    ))}
+                  </ul>
+                </motion.div>
+
+                {/* Visual Showcase Column */}
+                <motion.div
+                  initial={
+                    prefersReducedMotion
+                      ? false
+                      : { opacity: 0, x: isEven ? 28 : -28 }
+                  }
+                  whileInView={{ opacity: 1, x: 0 }}
+                  viewport={{ once: true, margin: "-60px" }}
+                  transition={{ duration: 0.5, delay: 0.08, ease: [0.16, 1, 0.3, 1] }}
+                  className={`relative w-full max-w-[560px] mx-auto ${!isEven ? "lg:order-1" : ""}`}
+                >
+                  <motion.div
+                    whileHover={prefersReducedMotion ? undefined : { y: -4 }}
+                    transition={{ type: "spring", stiffness: 300, damping: 24 }}
+                    className="rounded-2xl overflow-hidden border border-slate-200/90 shadow-xl shadow-slate-200/60 bg-slate-50 p-2"
+                  >
+                    <Images
+                      src={feature.image}
+                      alt={pick(feature.title)}
+                      width={800}
+                      height={600}
+                      className="w-full h-auto object-cover rounded-xl"
+                      unoptimized
+                    />
+                  </motion.div>
+                </motion.div>
+              </div>
             );
           })}
         </div>
 
-        {/* CTA Section */}
-        {data.cta_button?.text && (
-          <CtaRow
-            ctaButton={data.cta_button}
-            isAuthenticated={isAuthenticated}
-            user={user}
-            route={route}
-          />
-        )}
+        {/* Section Bottom CTA */}
+        <motion.div
+          initial={prefersReducedMotion ? false : { opacity: 0, y: 20 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true }}
+          transition={{ duration: 0.4 }}
+          className="mt-16 text-center"
+        >
+          <motion.div
+            whileHover={prefersReducedMotion ? undefined : { scale: 1.03 }}
+            whileTap={prefersReducedMotion ? undefined : { scale: 0.97 }}
+            className="inline-block"
+          >
+            <Button
+              onClick={scrollToPricing}
+              className="group bg-primary hover:bg-primary/90 text-white px-8 py-4 h-12 rounded-xl font-bold text-base shadow-lg shadow-primary/25 inline-flex items-center gap-2 cursor-pointer"
+            >
+              <span>{pick(LANDING_COPY.featuresHeader.cta)}</span>
+              <ArrowRight className="w-5 h-5 group-hover:translate-x-1 transition-transform" />
+            </Button>
+          </motion.div>
+        </motion.div>
       </div>
     </section>
   );
 };
-
-function FeatureRow({ feature, index, isEven, isAuthenticated, user, route }: any) {
-  const contentRef = useRef<HTMLDivElement>(null);
-  const imageRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    const elements = [contentRef.current, imageRef.current].filter(Boolean) as HTMLElement[];
-    const observer = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) {
-            // Stagger: image slightly after content
-            setTimeout(() => entry.target.classList.add("reveal-visible"), 80);
-            observer.unobserve(entry.target);
-          }
-        });
-      },
-      { threshold: 0.12 }
-    );
-    elements.forEach((el) => observer.observe(el));
-    return () => observer.disconnect();
-  }, []);
-
-  return (
-    <div
-      className={`grid grid-cols-1 lg:grid-cols-2 gap-[calc(10px+(48-10)*((100vw-320px)/(1920-320)))] items-center mb-[calc(25px+(40-25)*((100vw-320px)/(1920-320)))]`}
-    >
-      {/* Content */}
-      <div
-        ref={contentRef}
-        className={`${isEven ? "reveal-left" : "reveal-right"} ${!isEven ? "lg:order-2" : ""}`}
-        style={{ transitionDelay: "0ms" }}
-      >
-        <div className="inline-flex items-center justify-center w-14 h-14 rounded-lg bg-gradient-to-br from-primary to-emerald-400 text-white mb-[calc(7px+(24-7)*((100vw-320px)/(1920-320)))] shadow-lg shadow-primary/25">
-          <CheckCircle2 className="w-7 h-7" />
-        </div>
-
-        <h3 className="text-[calc(18px+(30-18)*((100vw-320px)/(1920-320)))] font-bold text-slate-900 mb-[calc(7px+(16-7)*((100vw-320px)/(1920-320)))] leading-tight">
-          {feature.title}
-        </h3>
-
-        <p className="text-[calc(14px+(17-14)*((100vw-320px)/(1920-320)))] text-slate-600 leading-relaxed mb-[calc(12px+(24-12)*((100vw-320px)/(1920-320)))]">
-          {feature.description}
-        </p>
-      </div>
-
-      {/* Image */}
-      <div
-        ref={imageRef}
-        className={`relative w-full max-w-[550px] mx-auto z-10 ${isEven ? "reveal-right" : "reveal-left"} ${!isEven ? "lg:order-1" : ""}`}
-        style={{ transitionDelay: "120ms" }}
-      >
-        <div className="w-full h-auto flex items-center justify-center">
-          <div className="w-full transition-all duration-500 hover:-translate-y-1">
-            <div className="relative rounded-lg overflow-hidden p-0">
-              <Images
-                src={feature?.image || getUrlWithBasePath("/assets/images/default3.png")}
-                alt={feature.title}
-                width={800}
-                height={600}
-                className="w-full h-auto object-contain rounded-lg transition-transform duration-700"
-                unoptimized
-              />
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-  );
-}
-
-function CtaRow({ ctaButton, isAuthenticated, user, route }: any) {
-  const ctaRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    const el = ctaRef.current;
-    if (!el) return;
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (entry.isIntersecting) {
-          el.classList.add("reveal-visible");
-          observer.unobserve(el);
-        }
-      },
-      { threshold: 0.2 }
-    );
-    observer.observe(el);
-    return () => observer.disconnect();
-  }, []);
-
-  return (
-    <div ref={ctaRef} className="reveal-item mt-[calc(20px+(50-20)*((100vw-320px)/(1920-320)))] text-center">
-      <Button
-        className="group bg-primary hover:bg-primary/90 text-white px-8! py-4! h-12! rounded-lg font-bold text-lg transition-all hover:scale-105 active:scale-95 shadow-lg shadow-primary/25 inline-flex items-center gap-2"
-        onClick={() => {
-          if (isAuthenticated) {
-            const isAgent = user?.role === "agent";
-            const targetLink = isAgent ? ROUTES.WAChat : ctaButton.link;
-            route.push(targetLink);
-          } else {
-            route.push(ROUTES.Login);
-          }
-        }}
-      >
-        {ctaButton.text}
-        <ArrowRight className="w-5 h-5 group-hover:translate-x-1 transition-transform" />
-      </Button>
-    </div>
-  );
-}
 
 export default Features;

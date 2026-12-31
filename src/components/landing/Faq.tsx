@@ -1,83 +1,104 @@
 "use client";
 
+import { LANDING_COPY } from "@/src/data/wajobabLandingData";
+import { Button } from "@/src/elements/ui/button";
 import { ChevronDown } from "lucide-react";
+import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import React, { useState } from "react";
 import { FaqProps } from "../../types/landingPage";
-import { Button } from "@/src/elements/ui/button";
-
+import { useLandingLocale } from "./LandingLocaleContext";
 
 const Faq: React.FC<FaqProps> = ({ data }) => {
   const [activeIndex, setActiveIndex] = useState<number | null>(0);
+  const prefersReducedMotion = useReducedMotion();
+  const { pick } = useLandingLocale();
 
-  const faqs = (data.faqs || []).map((f) => f._id).filter(Boolean);
+  const dbFaqs = (data?.faqs || []).map((f) => f._id).filter(Boolean);
+  const faqs =
+    dbFaqs.length > 0
+      ? dbFaqs.map((f) => ({ title: f.title, description: f.description }))
+      : LANDING_COPY.faqs.items.map((f) => ({
+          title: pick(f.title),
+          description: pick(f.description),
+        }));
 
   const toggleAccordion = (index: number) => {
     setActiveIndex(activeIndex === index ? null : index);
   };
 
-  if (faqs.length === 0) return null;
-
   return (
-    <section id="faqs" className="py-[calc(20px+(48-20)*((100vw-320px)/(1920-320)))] bg-white">
-      <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
-        {/* Section Header */}
-        <div className="text-center mb-16">
-          <span className="inline-block text-[12px] font-bold text-primary bg-primary/10 px-4 py-1.5 rounded-full mb-4">
-            {data.badge || "FAQ"}
+    <section id="faqs" className="py-16 lg:py-24 bg-white">
+      <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+        <motion.div
+          initial={prefersReducedMotion ? false : { opacity: 0, y: 20 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true }}
+          transition={{ duration: 0.45 }}
+          className="text-center mb-12"
+        >
+          <span className="inline-block text-xs font-bold text-primary bg-primary/10 px-4 py-1.5 rounded-full mb-4">
+            {pick(LANDING_COPY.faqs.badge)}
           </span>
-          
-          <h2 className="text-[calc(20px+(36-20)*((100vw-320px)/(1920-320)))] font-black text-slate-900 mb-[calc(14px+(24-14)*((100vw-320px)/(1920-320)))] leading-tight">
-            {data.title}
-          </h2>
-          
-          {data.description && (
-            <p className="text-lg text-slate-600 leading-relaxed">
-              {data.description}
-            </p>
-          )}
-        </div>
 
-        {/* FAQ Accordion */}
-        <div className="space-y-4">
-          {faqs.map((item, index) => (
-            <div
-              key={index}
-              className={`rounded-2xl border transition-all duration-300 ${
-                activeIndex === index
-                  ? "border-primary bg-primary/5 shadow-sm"
-                  : "border-slate-200 bg-white hover:border-slate-300"
-              }`}
-            >
-              <Button variant="unstyled"
-                onClick={() => toggleAccordion(index)}
-                className="w-full flex items-center justify-between px-6 py-5 text-left"
-              >
-                <span className={`text-base font-bold pr-4 ${
-                  activeIndex === index ? "text-primary" : "text-slate-900"
-                }`}>
-                  {item.title}
-                </span>
-                <ChevronDown
-                  size={18}
-                  className={`shrink-0 transition-transform duration-300 ${
-                    activeIndex === index ? "rotate-180 text-primary" : "text-slate-400"
-                  }`}
-                />
-              </Button>
-              
+          <h2 className="text-2xl sm:text-3xl lg:text-[38px] font-black text-slate-900 mb-4 leading-tight">
+            {pick(LANDING_COPY.faqs.title)}
+          </h2>
+
+          <p className="text-base sm:text-lg text-slate-600 leading-relaxed">
+            {pick(LANDING_COPY.faqs.description)}
+          </p>
+        </motion.div>
+
+        <div className="space-y-3.5">
+          {faqs.map((item, index) => {
+            const isOpen = activeIndex === index;
+            return (
               <div
-                className={`overflow-hidden transition-all duration-300 ${
-                  activeIndex === index ? "max-h-96 pb-6" : "max-h-0"
+                key={index}
+                className={`rounded-2xl border transition-all duration-250 ${
+                  isOpen
+                    ? "border-primary bg-emerald-50/40 shadow-sm"
+                    : "border-slate-200 bg-white hover:border-slate-300"
                 }`}
               >
-                <div className="px-6">
-                  <p className="text-slate-600 leading-relaxed text-sm">
-                    {item.description}
-                  </p>
-                </div>
+                <Button
+                  variant="unstyled"
+                  onClick={() => toggleAccordion(index)}
+                  className="w-full flex items-center justify-between px-6 py-5 text-left cursor-pointer"
+                >
+                  <span
+                    className={`text-sm sm:text-base font-bold pr-4 ${
+                      isOpen ? "text-primary" : "text-slate-900"
+                    }`}
+                  >
+                    {item.title}
+                  </span>
+                  <ChevronDown
+                    size={18}
+                    className={`shrink-0 transition-transform duration-300 ${
+                      isOpen ? "rotate-180 text-primary" : "text-slate-400"
+                    }`}
+                  />
+                </Button>
+
+                <AnimatePresence initial={false}>
+                  {isOpen && (
+                    <motion.div
+                      initial={prefersReducedMotion ? false : { opacity: 0, height: 0 }}
+                      animate={{ opacity: 1, height: "auto" }}
+                      exit={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, height: 0 }}
+                      transition={{ duration: 0.22 }}
+                      className="overflow-hidden"
+                    >
+                      <div className="px-6 pb-5">
+                        <p className="text-slate-600 leading-relaxed text-sm">{item.description}</p>
+                      </div>
+                    </motion.div>
+                  )}
+                </AnimatePresence>
               </div>
-            </div>
-          ))}
+            );
+          })}
         </div>
       </div>
     </section>
