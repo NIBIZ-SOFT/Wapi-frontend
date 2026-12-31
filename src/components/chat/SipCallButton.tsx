@@ -11,6 +11,7 @@ import {
 } from "@/src/redux/api/sipApi";
 import { useAppSelector } from "@/src/redux/hooks";
 import { getInitials } from "@/src/utils";
+import Link from "next/link";
 import { Room, RoomEvent, Track } from "livekit-client";
 import {
   AlertCircle,
@@ -650,9 +651,18 @@ const SipCallButton = ({ phoneNumber, contactName, contactId }: SipCallButtonPro
                 )}
               </div>
 
-              <p className="text-[11px] text-center text-slate-400 dark:text-slate-500">
-                All SIP calls are automatically logged &amp; recorded in Call Logs.
-              </p>
+              <div className="flex flex-col items-center gap-1 pt-1">
+                <p className="text-[11px] text-center text-slate-400 dark:text-slate-500">
+                  All SIP calls are automatically logged &amp; recorded.
+                </p>
+                <Link
+                  href="/ai_call_assistant/logs"
+                  onClick={() => setIsModalOpen(false)}
+                  className="text-[11px] font-semibold text-primary hover:underline"
+                >
+                  Open Call Logs &amp; Recordings →
+                </Link>
+              </div>
             </div>
           </motion.div>
         </motion.div>

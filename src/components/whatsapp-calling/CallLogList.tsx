@@ -54,19 +54,51 @@ const CallLogList = () => {
 
   const columns: Column<CallLog>[] = [
     {
-      header: "User ID",
-      cell: (row) => (
-        <div className="flex items-center gap-2">
-          <div className="p-2 bg-slate-100 dark:bg-slate-800 rounded-md">
-            <User size={14} className="text-slate-500" />
+      header: "Caller / Contact",
+      cell: (row: any) => {
+        const rawPhone =
+          row.contact_id?.phone_number ||
+          row.metadata?.to_number ||
+          row.metadata?.caller_number ||
+          row.phone_number_id ||
+          "Unknown";
+        const displayName = row.contact_id?.name || row.metadata?.contact_name || "";
+        return (
+          <div className="flex items-center gap-2.5">
+            <div className="p-2 bg-emerald-50 dark:bg-slate-800 rounded-md shrink-0">
+              <User size={14} className="text-primary" />
+            </div>
+            <div className="min-w-0">
+              {displayName && (
+                <div className="font-semibold text-sm text-slate-800 dark:text-white truncate max-w-[180px]">
+                  {displayName}
+                </div>
+              )}
+              <div className="font-mono text-xs text-slate-500">
+                {maskSensitiveData(String(rawPhone), "phone", is_demo_mode)}
+              </div>
+            </div>
           </div>
-          <span className="font-medium text-sm">{maskSensitiveData(row.contact_id.phone_number, "phone", is_demo_mode)}</span>
-        </div>
-      ),
+        );
+      },
     },
     {
-      header: "Agent",
-      cell: (row) => <span className="text-sm">{(row.agent_id as any)?.name || "Call Agent"}</span>,
+      header: "Agent / Channel",
+      cell: (row: any) => (
+        <div className="flex items-center gap-2">
+          <span className="text-sm">{row.agent_id?.name || "Call Agent"}</span>
+          <Badge
+            variant="outline"
+            className={
+              row.channel === "sip"
+                ? "text-[10px] uppercase bg-emerald-50 text-primary border-emerald-200"
+                : "text-[10px] uppercase bg-slate-50 text-slate-600 border-slate-200"
+            }
+          >
+            {row.channel || "whatsapp"}
+          </Badge>
+        </div>
+      ),
     },
     {
       header: "Call Type",
@@ -100,16 +132,30 @@ const CallLogList = () => {
     },
     {
       header: "Recording & Transcript",
-      cell: (row) => (
-        <div className="flex gap-2">
-          <Button variant="ghost" size="sm" className="h-9 w-9 text-slate-500 hover:text-primary hover:bg-primary/5 border-none" onClick={() => openModal(row._id, "recording")} title="Recording">
-            <Mic size={14} />
-          </Button>
-          <Button variant="ghost" size="sm" className="h-9 w-9 text-slate-500 hover:text-primary hover:bg-primary/5 border-none" onClick={() => openModal(row._id, "transcript")} title="Transcript">
-            <FileText size={14} />
-          </Button>
-        </div>
-      ),
+      cell: (row: any) => {
+        const hasRec = Boolean(row.recording_url) || (row.recordings?.agent?.length || 0) + (row.recordings?.user?.length || 0) > 0;
+        return (
+          <div className="flex items-center gap-2">
+            <Button
+              variant="ghost"
+              size="sm"
+              className={`h-8 px-2.5 text-xs font-semibold border-none ${
+                hasRec
+                  ? "bg-primary/10 text-primary hover:bg-primary hover:text-white"
+                  : "text-slate-400 hover:text-primary hover:bg-primary/5"
+              }`}
+              onClick={() => openModal(row._id, "recording")}
+              title="Play / Download Recording"
+            >
+              <Mic size={14} className="mr-1" />
+              {hasRec ? "Listen" : "Audio"}
+            </Button>
+            <Button variant="ghost" size="sm" className="h-8 w-8 text-slate-500 hover:text-primary hover:bg-primary/5 border-none" onClick={() => openModal(row._id, "transcript")} title="Transcript">
+              <FileText size={14} />
+            </Button>
+          </div>
+        );
+      },
     },
   ];
 
@@ -117,7 +163,7 @@ const CallLogList = () => {
     <div className="p-4 pt-0! bg-(--page-body-bg) dark:bg-(--dark-body) sm:p-6 space-y-8 animate-in fade-in duration-500">
       <CommonHeader backBtn title={t("ai_call_logs_page_title")} description={t("ai_call_logs_page_description")} onSearch={setSearchTerm} searchTerm={searchTerm} onRefresh={refetch} isLoading={isLoading} />
 
-      <div className="bg-white dark:bg-slate-900 rounded-xl border border-slate-200/60 dark:border-slate-800 shadow-sm overflow-hidden mt-8">
+      <div className="bg-white dark:bg-(--card-color) rounded-xl border border-slate-200/60 dark:border-(--card-border-color) shadow-sm overflow-hidden mt-8">
         <DataTable data={logs} columns={columns} isLoading={isLoading} isFetching={isFetching} totalCount={totalCount} page={page} limit={limit} onPageChange={setPage} onLimitChange={setLimit} getRowId={(item) => item._id} emptyMessage="No call logs found." />
       </div>
 
