@@ -33,7 +33,7 @@ const Home: React.FC<HomeProps> = ({ data }) => {
       className="relative overflow-hidden pt-20 flex flex-col"
       style={{
         background:
-          "radial-gradient(ellipse 85% 65% at 50% -10%, rgba(5,150,105,0.14) 0%, rgba(255,255,255,0) 70%), linear-gradient(165deg, #ecfdf5 0%, #ffffff 48%, #f8fafc 100%)",
+          "radial-gradient(80% 60% at 50% -10%, rgba(5, 150, 105, 0.12) 0%, rgba(255, 255, 255, 0) 70%), linear-gradient(170deg, rgb(236, 253, 245) 0%, rgb(255, 255, 255) 55%, rgb(248, 250, 252) 100%)",
       }}
     >
       {/* Subtle Background Ambient Blobs */}
@@ -167,14 +167,14 @@ const Home: React.FC<HomeProps> = ({ data }) => {
               <motion.div
                 animate={prefersReducedMotion ? undefined : { y: [0, 6, 0] }}
                 transition={{ duration: 4.5, repeat: Infinity, ease: "easeInOut" }}
-                className="hidden sm:flex items-center gap-3 absolute -top-4 right-4 lg:-right-4 z-10 bg-(--landing-theme-dark) text-white border border-primary/25 rounded-2xl px-4 py-2.5 shadow-xl"
+                className="hidden sm:flex items-center gap-3 absolute -top-4 right-4 lg:-right-4 z-10 bg-white/95 backdrop-blur-md text-(--landing-text-dark) border border-emerald-200 rounded-2xl px-4 py-2.5 shadow-xl"
               >
-                <div className="w-9 h-9 rounded-xl bg-emerald-500/20 text-emerald-400 flex items-center justify-center shrink-0">
+                <div className="w-9 h-9 rounded-xl bg-primary/10 text-primary flex items-center justify-center shrink-0">
                   <MessageSquareText size={18} />
                 </div>
                 <div>
-                  <p className="text-xs font-bold">{pick(LANDING_COPY.hero.floatingChat.title)}</p>
-                  <p className="text-[11px] text-emerald-300">
+                  <p className="text-xs font-extrabold">{pick(LANDING_COPY.hero.floatingChat.title)}</p>
+                  <p className="text-[11px] font-medium text-primary">
                     {pick(LANDING_COPY.hero.floatingChat.status)}
                   </p>
                 </div>

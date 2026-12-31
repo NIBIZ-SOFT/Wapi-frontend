@@ -265,17 +265,25 @@ const PricingPlan: React.FC<PricingPlanProps> = ({ data }) => {
                     viewport={{ once: true }}
                     transition={{ duration: 0.35, delay: idx * 0.06 }}
                     whileHover={prefersReducedMotion ? undefined : { y: -4 }}
-                    className={`relative rounded-2xl p-6 flex flex-col justify-between border transition-all ${
+                    style={
                       pkg.popular
-                        ? "bg-(--landing-theme-dark) text-white border-emerald-500 shadow-2xl shadow-emerald-950/20"
-                        : "bg-white text-(--landing-text-dark) border-slate-200 shadow-sm hover:border-primary/50 hover:shadow-lg"
+                        ? {
+                            background:
+                              "radial-gradient(80% 60% at 50% -10%, rgba(5, 150, 105, 0.14) 0%, rgba(255, 255, 255, 0) 70%), linear-gradient(170deg, rgb(236, 253, 245) 0%, rgb(255, 255, 255) 55%, rgb(248, 250, 252) 100%)",
+                          }
+                        : undefined
+                    }
+                    className={`relative rounded-2xl p-6 flex flex-col justify-between border transition-all text-(--landing-text-dark) ${
+                      pkg.popular
+                        ? "border-2 border-primary shadow-xl shadow-primary/15"
+                        : "bg-white border-slate-200 shadow-sm hover:border-primary/50 hover:shadow-lg"
                     }`}
                   >
                     {pkg.badge && (
                       <span
                         className={`absolute -top-3 right-5 text-[10px] font-black tracking-wider px-3 py-1 rounded-full uppercase shadow-sm ${
                           pkg.popular
-                            ? "bg-emerald-500 text-white"
+                            ? "bg-primary text-white"
                             : "bg-amber-400 text-(--landing-text-dark)"
                         }`}
                       >
@@ -288,7 +296,7 @@ const PricingPlan: React.FC<PricingPlanProps> = ({ data }) => {
                         <span
                           className={`w-8 h-8 rounded-lg font-black text-sm flex items-center justify-center ${
                             pkg.popular
-                              ? "bg-emerald-500 text-white"
+                              ? "bg-primary text-white shadow-sm shadow-primary/25"
                               : "bg-primary/10 text-primary"
                           }`}
                         >
@@ -297,44 +305,30 @@ const PricingPlan: React.FC<PricingPlanProps> = ({ data }) => {
                         <h3 className="text-lg font-black leading-tight">{pick(pkg.name)}</h3>
                       </div>
 
-                      <p
-                        className={`text-xs leading-relaxed mb-5 ${
-                          pkg.popular ? "text-slate-300" : "text-slate-500"
-                        }`}
-                      >
+                      <p className="text-xs leading-relaxed mb-5 text-slate-600">
                         {pick(pkg.tagline)}
                       </p>
 
                       {/* Monthly Price */}
                       <div
-                        className={`rounded-xl p-4 mb-3 ${
-                          pkg.popular ? "bg-white/10" : "bg-emerald-50/70 border border-emerald-100"
+                        className={`rounded-xl p-4 mb-3 border ${
+                          pkg.popular
+                            ? "bg-white/90 border-emerald-200 shadow-2xs"
+                            : "bg-emerald-50/70 border-emerald-100"
                         }`}
                       >
-                        <span
-                          className={`text-[11px] font-bold uppercase tracking-wide block mb-1 ${
-                            pkg.popular ? "text-emerald-300" : "text-primary"
-                          }`}
-                        >
+                        <span className="text-[11px] font-bold uppercase tracking-wide block mb-1 text-primary">
                           {pick(pkg.monthlyLabel)}
                         </span>
                         <div className="flex items-baseline gap-1.5">
-                          <span className="text-2xl font-black">
+                          <span className="text-2xl font-black text-(--landing-text-dark)">
                             {formatBdt(pkg.monthlyAmount)}
                           </span>
-                          <span
-                            className={`text-xs font-semibold ${
-                              pkg.popular ? "text-slate-300" : "text-slate-500"
-                            }`}
-                          >
+                          <span className="text-xs font-semibold text-slate-500">
                             {locale === "bn" ? "/মাস" : "/mo"}
                           </span>
                         </div>
-                        <p
-                          className={`text-[11px] mt-1.5 leading-snug ${
-                            pkg.popular ? "text-slate-300" : "text-slate-600"
-                          }`}
-                        >
+                        <p className="text-[11px] mt-1.5 leading-snug text-slate-600">
                           {pick(pkg.monthlyBreakdown)}
                         </p>
                       </div>
@@ -343,25 +337,17 @@ const PricingPlan: React.FC<PricingPlanProps> = ({ data }) => {
                       <div
                         className={`rounded-xl p-3.5 mb-5 border ${
                           pkg.popular
-                            ? "bg-(--landing-body-dark)/80 border-primary/25"
+                            ? "bg-emerald-50/60 border-emerald-200/80"
                             : "bg-slate-50 border-slate-200/80"
                         }`}
                       >
-                        <span
-                          className={`text-[10px] font-bold uppercase tracking-wide block ${
-                            pkg.popular ? "text-slate-400" : "text-slate-500"
-                          }`}
-                        >
+                        <span className="text-[10px] font-bold uppercase tracking-wide block text-slate-500">
                           {pick(pkg.setupLabel)}
                         </span>
-                        <div className="text-sm font-extrabold mt-0.5">
+                        <div className="text-sm font-extrabold mt-0.5 text-(--landing-text-dark)">
                           {pick(pkg.setupAmountText)}
                         </div>
-                        <p
-                          className={`text-[11px] mt-1 leading-snug ${
-                            pkg.popular ? "text-slate-400" : "text-slate-500"
-                          }`}
-                        >
+                        <p className="text-[11px] mt-1 leading-snug text-slate-500">
                           {pick(pkg.setupIncludes)}
                         </p>
                       </div>
@@ -372,15 +358,9 @@ const PricingPlan: React.FC<PricingPlanProps> = ({ data }) => {
                           <li key={i} className="flex items-start gap-2">
                             <CheckCircle2
                               size={15}
-                              className={`mt-0.5 shrink-0 ${
-                                pkg.popular ? "text-emerald-400" : "text-primary"
-                              }`}
+                              className="mt-0.5 shrink-0 text-primary"
                             />
-                            <span
-                              className={`text-xs leading-snug ${
-                                pkg.popular ? "text-slate-200" : "text-slate-600"
-                              }`}
-                            >
+                            <span className="text-xs leading-snug text-slate-600">
                               {pick(hl)}
                             </span>
                           </li>
@@ -530,47 +510,55 @@ const PricingPlan: React.FC<PricingPlanProps> = ({ data }) => {
                 </div>
 
                 {/* Right 4 Cols: Sticky Live Estimate Summary */}
-                <div className="lg:col-span-4 lg:sticky lg:top-24 rounded-2xl bg-(--landing-theme-dark) text-white p-6 shadow-xl border border-primary/30 space-y-5">
-                  <div className="flex items-center justify-between border-b border-white/10 pb-4">
+                <div
+                  style={{
+                    background:
+                      "radial-gradient(80% 60% at 50% -10%, rgba(5, 150, 105, 0.14) 0%, rgba(255, 255, 255, 0) 70%), linear-gradient(170deg, rgb(236, 253, 245) 0%, rgb(255, 255, 255) 55%, rgb(248, 250, 252) 100%)",
+                  }}
+                  className="lg:col-span-4 lg:sticky lg:top-24 rounded-2xl text-(--landing-text-dark) p-6 shadow-xl border-2 border-primary/25 space-y-5"
+                >
+                  <div className="flex items-center justify-between border-b border-emerald-200/80 pb-4">
                     <div>
-                      <span className="text-[11px] font-bold uppercase tracking-wider text-emerald-400">
+                      <span className="text-[11px] font-bold uppercase tracking-wider text-primary">
                         {locale === "bn" ? "লাইভ কাস্টম হিসাব" : "LIVE ESTIMATE"}
                       </span>
                       <h4 className="text-lg font-black mt-0.5">
                         {locale === "bn" ? "আপনার নির্বাচিত সলিউশন" : "Your Custom Scope"}
                       </h4>
                     </div>
-                    <Calculator size={22} className="text-emerald-400" />
+                    <div className="w-10 h-10 rounded-xl bg-primary/10 text-primary flex items-center justify-center">
+                      <Calculator size={20} />
+                    </div>
                   </div>
 
                   <div className="grid grid-cols-2 gap-3">
-                    <div className="rounded-xl bg-white/10 p-3.5">
-                      <span className="text-[11px] text-slate-300 block">
+                    <div className="rounded-xl bg-white border border-emerald-200/80 p-3.5 shadow-2xs">
+                      <span className="text-[11px] font-semibold text-slate-500 block">
                         {locale === "bn" ? "মাসিক মোট" : "Estimated Monthly"}
                       </span>
-                      <span className="text-xl font-black text-emerald-400">
+                      <span className="text-xl font-black text-primary">
                         {formatBdt(calcTotals.monthly)}
                       </span>
                     </div>
-                    <div className="rounded-xl bg-white/10 p-3.5">
-                      <span className="text-[11px] text-slate-300 block">
+                    <div className="rounded-xl bg-white border border-amber-200/80 p-3.5 shadow-2xs">
+                      <span className="text-[11px] font-semibold text-slate-500 block">
                         {locale === "bn" ? "এককালীন সেটআপ" : "One-Time Setup"}
                       </span>
-                      <span className="text-xl font-black text-amber-300">
+                      <span className="text-xl font-black text-amber-600">
                         {formatBdt(calcTotals.onetime)}
                       </span>
                     </div>
                   </div>
 
                   <div className="space-y-1.5 max-h-44 overflow-y-auto custom-scrollbar pr-1">
-                    <p className="text-xs font-bold text-slate-400">
+                    <p className="text-xs font-bold text-slate-500">
                       {locale === "bn"
                         ? `সিলেক্ট করা আইটেম (${calcTotals.pickedNames.length}):`
                         : `Selected Items (${calcTotals.pickedNames.length}):`}
                     </p>
                     {calcTotals.pickedNames.map((n, i) => (
-                      <div key={i} className="flex items-center gap-2 text-xs text-slate-200">
-                        <Check size={12} className="text-emerald-400 shrink-0" />
+                      <div key={i} className="flex items-center gap-2 text-xs text-slate-700 font-medium">
+                        <Check size={12} className="text-primary shrink-0" />
                         <span className="truncate">{n}</span>
                       </div>
                     ))}
@@ -588,7 +576,7 @@ const PricingPlan: React.FC<PricingPlanProps> = ({ data }) => {
                           )}\nOne-Time Setup: ${formatBdt(calcTotals.onetime)}`
                         )
                       }
-                      className="w-full h-11 rounded-xl bg-primary hover:bg-(--primary-hover) text-white font-bold text-sm cursor-pointer"
+                      className="w-full h-11 rounded-xl bg-primary hover:bg-(--primary-hover) text-white font-bold text-sm cursor-pointer shadow-md shadow-primary/20"
                     >
                       {locale === "bn" ? "কাস্টম কোটেশন পাঠান" : "Request Custom Quote"}
                     </Button>
@@ -603,9 +591,9 @@ const PricingPlan: React.FC<PricingPlanProps> = ({ data }) => {
                           )}\nItems: ${calcTotals.pickedNames.join(", ")}`
                         )
                       }
-                      className="w-full h-10 rounded-xl border-white/20 bg-white/5 hover:bg-white/10 text-white font-semibold text-xs flex items-center justify-center gap-2 cursor-pointer"
+                      className="w-full h-10 rounded-xl border-emerald-200 bg-white hover:bg-emerald-50 text-primary font-bold text-xs flex items-center justify-center gap-2 cursor-pointer"
                     >
-                      <MessageCircle size={15} className="text-emerald-400" />
+                      <MessageCircle size={15} className="text-primary" />
                       <span>
                         {locale === "bn" ? "WhatsApp-এ সরাসরি কথা বলুন" : "Chat on WhatsApp"}
                       </span>
@@ -790,17 +778,23 @@ const PricingPlan: React.FC<PricingPlanProps> = ({ data }) => {
         </AnimatePresence>
 
         {/* Section 10: 7-Point Discovery Checklist */}
-        <div className="rounded-3xl bg-gradient-to-br from-(--landing-theme-dark) via-(--primary-dark) to-(--landing-card-dark) text-white p-6 sm:p-10 shadow-xl">
+        <div
+          style={{
+            background:
+              "radial-gradient(80% 60% at 50% -10%, rgba(5, 150, 105, 0.12) 0%, rgba(255, 255, 255, 0) 70%), linear-gradient(170deg, rgb(236, 253, 245) 0%, rgb(255, 255, 255) 55%, rgb(248, 250, 252) 100%)",
+          }}
+          className="rounded-3xl border border-emerald-200/90 text-(--landing-text-dark) p-6 sm:p-10 shadow-lg shadow-emerald-950/5"
+        >
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
             <div className="lg:col-span-5 space-y-3">
-              <span className="inline-flex items-center gap-1.5 text-xs font-bold text-emerald-300 bg-emerald-500/15 border border-emerald-400/30 px-3 py-1 rounded-full">
+              <span className="inline-flex items-center gap-1.5 text-xs font-bold text-primary bg-primary/10 border border-primary/20 px-3 py-1 rounded-full">
                 <ClipboardCheck size={13} />
                 {pick(LANDING_COPY.discoveryChecklist.badge)}
               </span>
-              <h3 className="text-2xl sm:text-3xl font-black leading-tight">
+              <h3 className="text-2xl sm:text-3xl font-black leading-tight text-(--landing-text-dark)">
                 {pick(LANDING_COPY.discoveryChecklist.title)}
               </h3>
-              <p className="text-sm text-slate-300 leading-relaxed">
+              <p className="text-sm text-slate-600 leading-relaxed">
                 {locale === "bn"
                   ? "Nibiz Soft টিম আপনার এই ৭টি তথ্য যাচাই করে নিখুঁত এককালীন সেটআপ ও মাসিক বাজেট প্রস্তাব প্রস্তুত করবে।"
                   : "Confirm these 7 details with our Nibiz Soft solutions team for an exact one-time & monthly proposal."}
@@ -813,7 +807,7 @@ const PricingPlan: React.FC<PricingPlanProps> = ({ data }) => {
                       "Please contact me to confirm workspace count, channels, voice provider (Twilio/PBX/SIP), and knowledge base scope."
                     )
                   }
-                  className="bg-primary hover:bg-(--primary-hover) text-white font-bold px-6 h-11 rounded-xl cursor-pointer inline-flex items-center gap-2"
+                  className="bg-primary hover:bg-(--primary-hover) text-white font-bold px-6 h-11 rounded-xl cursor-pointer inline-flex items-center gap-2 shadow-md shadow-primary/20"
                 >
                   <span>{pick(LANDING_COPY.nav.bookDemo)}</span>
                   <ArrowRight size={16} />
@@ -825,12 +819,12 @@ const PricingPlan: React.FC<PricingPlanProps> = ({ data }) => {
               {LANDING_COPY.discoveryChecklist.items.map((q, idx) => (
                 <div
                   key={idx}
-                  className="flex items-start gap-3 rounded-xl bg-white/5 border border-white/10 p-3.5"
+                  className="flex items-start gap-3 rounded-xl bg-white/90 border border-emerald-200/80 p-3.5 shadow-2xs"
                 >
-                  <span className="w-6 h-6 rounded-lg bg-emerald-500/20 text-emerald-300 font-black text-xs flex items-center justify-center shrink-0">
+                  <span className="w-6 h-6 rounded-lg bg-primary/10 text-primary font-black text-xs flex items-center justify-center shrink-0">
                     {idx + 1}
                   </span>
-                  <p className="text-xs sm:text-[13px] text-slate-200 leading-snug">{pick(q)}</p>
+                  <p className="text-xs sm:text-[13px] text-slate-700 font-medium leading-snug">{pick(q)}</p>
                 </div>
               ))}
             </div>

@@ -51,30 +51,36 @@ const ProductVisualizer: React.FC<ProductVisualizerProps> = ({ slug }) => {
     ];
 
     return (
-      <div className="relative rounded-3xl bg-(--landing-theme-dark) text-white p-5 sm:p-6 border border-primary/30 shadow-2xl overflow-hidden">
+      <div
+        style={{
+          background:
+            "radial-gradient(80% 60% at 50% -10%, rgba(5, 150, 105, 0.14) 0%, rgba(255, 255, 255, 0) 70%), linear-gradient(170deg, rgb(236, 253, 245) 0%, rgb(255, 255, 255) 55%, rgb(248, 250, 252) 100%)",
+        }}
+        className="relative rounded-3xl text-(--landing-text-dark) p-5 sm:p-6 border border-emerald-200/90 shadow-xl overflow-hidden"
+      >
         <div className="flex items-center justify-between mb-5">
           <div className="flex items-center gap-2">
-            <span className="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse" />
-            <span className="text-xs font-bold tracking-wide text-emerald-300 uppercase">
+            <span className="w-2.5 h-2.5 rounded-full bg-primary animate-pulse" />
+            <span className="text-xs font-bold tracking-wide text-primary uppercase">
               {locale === "bn" ? "লাইভ ব্রডকাস্ট ইঞ্জিন" : "LIVE CAMPAIGN DISPATCH"}
             </span>
           </div>
-          <span className="text-xs font-mono bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 px-2.5 py-1 rounded-full">
+          <span className="text-xs font-mono bg-primary/10 text-primary border border-primary/20 px-2.5 py-1 rounded-full font-bold">
             Official Meta API
           </span>
         </div>
 
         {/* Source Template Card */}
-        <div className="rounded-2xl bg-(--landing-body-dark)/90 border border-primary/25 p-4 mb-5">
+        <div className="rounded-2xl bg-white/95 border border-emerald-200/80 p-4 mb-5 shadow-2xs">
           <div className="flex items-center gap-2.5 mb-2">
-            <div className="w-8 h-8 rounded-lg bg-emerald-500/20 text-emerald-400 flex items-center justify-center">
+            <div className="w-8 h-8 rounded-lg bg-primary/10 text-primary flex items-center justify-center">
               <Megaphone size={16} />
             </div>
             <div>
-              <p className="text-xs font-bold">
+              <p className="text-xs font-bold text-(--landing-text-dark)">
                 {locale === "bn" ? "উইন্টার ক্লিয়ারেন্স অফার • ক্যারোসেল" : "Seasonal Flash Offer • Carousel"}
               </p>
-              <p className="text-[11px] text-slate-400">
+              <p className="text-[11px] text-slate-500">
                 {"Hi {{name}}, your exclusive {{discount}}% offer is live!"}
               </p>
             </div>
@@ -83,18 +89,18 @@ const ProductVisualizer: React.FC<ProductVisualizerProps> = ({ slug }) => {
           {/* Animated Progress Bar */}
           <div className="mt-3 space-y-1.5">
             <div className="flex items-center justify-between text-[11px]">
-              <span className="text-slate-300">
+              <span className="text-slate-600 font-medium">
                 {locale === "bn" ? "ডেলিভারি হচ্ছে" : "Delivering Batch"}
               </span>
-              <span className="font-mono font-bold text-emerald-400">
+              <span className="font-mono font-bold text-primary">
                 {currentSent.toLocaleString()} / 10,250
               </span>
             </div>
-            <div className="h-2 rounded-full bg-slate-700 overflow-hidden">
+            <div className="h-2 rounded-full bg-emerald-100 overflow-hidden">
               <motion.div
                 animate={{ width: `${((tick + 1) / 4) * 100}%` }}
                 transition={prefersReducedMotion ? { duration: 0 } : { duration: 0.6 }}
-                className="h-full bg-gradient-to-r from-emerald-500 to-teal-300 rounded-full"
+                className="h-full bg-gradient-to-r from-primary to-emerald-400 rounded-full"
               />
             </div>
           </div>
@@ -111,7 +117,7 @@ const ProductVisualizer: React.FC<ProductVisualizerProps> = ({ slug }) => {
                   : { y: [0, 5, 0], opacity: [0.4, 1, 0.4] }
               }
               transition={{ duration: 1.2, delay: dot * 0.15, repeat: Infinity }}
-              className="w-2 h-2 rounded-full bg-emerald-400"
+              className="w-2 h-2 rounded-full bg-primary"
             />
           ))}
         </div>
@@ -126,16 +132,16 @@ const ProductVisualizer: React.FC<ProductVisualizerProps> = ({ slug }) => {
                   ? undefined
                   : {
                       borderColor:
-                        tick % 3 === idx ? "rgba(16,185,129,0.7)" : "rgba(51,65,85,0.6)",
+                        tick % 3 === idx ? "rgba(5,150,105,0.7)" : "rgba(167,243,208,0.8)",
                     }
               }
-              className="flex items-center justify-between rounded-xl bg-(--landing-body-dark)/75 border px-4 py-2.5"
+              className="flex items-center justify-between rounded-xl bg-white/90 border px-4 py-2.5 shadow-2xs"
             >
               <div className="flex items-center gap-2.5">
-                <Send size={14} className="text-emerald-400" />
-                <span className="text-xs font-semibold">{seg.label}</span>
+                <Send size={14} className="text-primary" />
+                <span className="text-xs font-semibold text-(--landing-text-dark)">{seg.label}</span>
               </div>
-              <span className="text-xs font-mono font-bold text-emerald-300">{seg.pct}</span>
+              <span className="text-xs font-mono font-bold text-primary">{seg.pct}</span>
             </motion.div>
           ))}
         </div>
@@ -240,12 +246,18 @@ const ProductVisualizer: React.FC<ProductVisualizerProps> = ({ slug }) => {
       { id: 3, title: locale === "bn" ? "CRM সেভ / হিউম্যান ট্রান্সফার" : "Save Order / Human Handover", sub: "Pipeline + Live Agent" },
     ];
     return (
-      <div className="rounded-3xl bg-(--landing-theme-dark) text-white p-5 sm:p-6 border border-primary/30 shadow-2xl space-y-3">
+      <div
+        style={{
+          background:
+            "radial-gradient(80% 60% at 50% -10%, rgba(5, 150, 105, 0.14) 0%, rgba(255, 255, 255, 0) 70%), linear-gradient(170deg, rgb(236, 253, 245) 0%, rgb(255, 255, 255) 55%, rgb(248, 250, 252) 100%)",
+        }}
+        className="rounded-3xl text-(--landing-text-dark) p-5 sm:p-6 border border-emerald-200/90 shadow-xl space-y-3"
+      >
         <div className="flex items-center justify-between mb-2">
-          <span className="text-xs font-bold text-emerald-300 flex items-center gap-1.5">
+          <span className="text-xs font-bold text-primary flex items-center gap-1.5">
             <Bot size={15} /> {locale === "bn" ? "লাইভ অটোমেশন ফ্লো সিমুলেশন" : "LIVE VISUAL BOT FLOW"}
           </span>
-          <span className="text-[11px] font-mono text-slate-400">Step {tick + 1}/4</span>
+          <span className="text-[11px] font-mono font-bold text-slate-500">Step {tick + 1}/4</span>
         </div>
 
         <div className="space-y-2.5">
@@ -259,35 +271,35 @@ const ProductVisualizer: React.FC<ProductVisualizerProps> = ({ slug }) => {
                       ? undefined
                       : {
                           scale: isActive ? 1.02 : 1,
-                          borderColor: isActive ? "#10b981" : "rgba(51,65,85,0.8)",
+                          borderColor: isActive ? "rgba(5,150,105,0.8)" : "rgba(167,243,208,0.7)",
                         }
                   }
-                  className={`rounded-xl border px-4 py-3 flex items-center justify-between transition-colors ${
-                    isActive ? "bg-emerald-500/15" : "bg-(--landing-body-dark)/80"
+                  className={`rounded-xl border px-4 py-3 flex items-center justify-between transition-colors shadow-2xs ${
+                    isActive ? "bg-emerald-50/90" : "bg-white/95"
                   }`}
                 >
                   <div className="flex items-center gap-3">
                     <span
                       className={`w-7 h-7 rounded-lg text-xs font-black flex items-center justify-center ${
-                        isActive ? "bg-emerald-500 text-white" : "bg-slate-700 text-slate-300"
+                        isActive ? "bg-primary text-white" : "bg-primary/10 text-primary"
                       }`}
                     >
                       {idx + 1}
                     </span>
                     <div>
-                      <p className="text-xs font-bold">{node.title}</p>
-                      <p className="text-[11px] text-slate-400">{node.sub}</p>
+                      <p className="text-xs font-bold text-(--landing-text-dark)">{node.title}</p>
+                      <p className="text-[11px] text-slate-500">{node.sub}</p>
                     </div>
                   </div>
                   {isActive && (
-                    <span className="text-[10px] font-bold text-emerald-300 animate-pulse">
+                    <span className="text-[10px] font-bold text-primary animate-pulse">
                       RUNNING
                     </span>
                   )}
                 </motion.div>
                 {idx < nodes.length - 1 && (
                   <div className="flex justify-center">
-                    <div className="w-0.5 h-3 bg-emerald-500/40" />
+                    <div className="w-0.5 h-3 bg-primary/30" />
                   </div>
                 )}
               </React.Fragment>
@@ -307,23 +319,29 @@ const ProductVisualizer: React.FC<ProductVisualizerProps> = ({ slug }) => {
       { ext: "Ext 103", role: "PM" },
     ];
     return (
-      <div className="rounded-3xl bg-(--landing-theme-dark) text-white p-5 sm:p-6 border border-primary/30 shadow-2xl space-y-5">
+      <div
+        style={{
+          background:
+            "radial-gradient(80% 60% at 50% -10%, rgba(5, 150, 105, 0.14) 0%, rgba(255, 255, 255, 0) 70%), linear-gradient(170deg, rgb(236, 253, 245) 0%, rgb(255, 255, 255) 55%, rgb(248, 250, 252) 100%)",
+        }}
+        className="rounded-3xl text-(--landing-text-dark) p-5 sm:p-6 border border-emerald-200/90 shadow-xl space-y-5"
+      >
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <span className="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse" />
-            <span className="text-xs font-bold text-emerald-300">
+            <span className="w-2.5 h-2.5 rounded-full bg-primary animate-pulse" />
+            <span className="text-xs font-bold text-primary">
               Gemini Live Audio • SIP / PBX
             </span>
           </div>
-          <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-red-500/15 text-red-400 text-[10px] font-bold border border-red-500/30">
-            <span className="w-1.5 h-1.5 rounded-full bg-red-400 animate-pulse" /> REC
+          <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-red-50 text-red-600 text-[10px] font-bold border border-red-200">
+            <span className="w-1.5 h-1.5 rounded-full bg-red-500 animate-pulse" /> REC
           </span>
         </div>
 
         {/* Equalizer Wave */}
-        <div className="rounded-2xl bg-(--landing-body-dark)/90 border border-primary/25 p-4 flex flex-col items-center space-y-3">
-          <div className="flex items-center gap-2 text-xs font-bold text-slate-200">
-            <Headphones size={16} className="text-emerald-400" />
+        <div className="rounded-2xl bg-white/95 border border-emerald-200/80 p-4 flex flex-col items-center space-y-3 shadow-2xs">
+          <div className="flex items-center gap-2 text-xs font-bold text-(--landing-text-dark) text-center">
+            <Headphones size={16} className="text-primary shrink-0" />
             <span>
               {locale === "bn"
                 ? '"জি স্যার, ভালোকিছু থেকে বলছি — WhatsApp চেক করুন"'
@@ -345,7 +363,7 @@ const ProductVisualizer: React.FC<ProductVisualizerProps> = ({ slug }) => {
                   repeat: Infinity,
                   ease: "easeInOut",
                 }}
-                className="w-1.5 rounded-full bg-gradient-to-t from-emerald-600 to-emerald-300"
+                className="w-1.5 rounded-full bg-gradient-to-t from-primary to-emerald-400"
                 style={{ height: h }}
               />
             ))}
@@ -354,7 +372,7 @@ const ProductVisualizer: React.FC<ProductVisualizerProps> = ({ slug }) => {
 
         {/* Extension Router Strip */}
         <div>
-          <p className="text-[11px] font-bold text-slate-400 uppercase mb-2">
+          <p className="text-[11px] font-bold text-slate-500 uppercase mb-2">
             {locale === "bn" ? "লাইভ এক্সটেনশন রাউটিং" : "Live Extension Transfer"}
           </p>
           <div className="grid grid-cols-4 gap-2">
@@ -366,16 +384,16 @@ const ProductVisualizer: React.FC<ProductVisualizerProps> = ({ slug }) => {
                     ? undefined
                     : {
                         borderColor:
-                          tick === i ? "rgba(16,185,129,0.9)" : "rgba(51,65,85,0.8)",
+                          tick === i ? "rgba(5,150,105,0.85)" : "rgba(167,243,208,0.7)",
                         backgroundColor:
-                          tick === i ? "rgba(16,185,129,0.16)" : "rgba(30,41,59,0.6)",
+                          tick === i ? "rgba(236,253,245,1)" : "rgba(255,255,255,0.9)",
                       }
                 }
-                className="rounded-xl border p-2.5 text-center"
+                className="rounded-xl border p-2.5 text-center shadow-2xs"
               >
-                <Mic size={13} className="mx-auto text-emerald-400 mb-1" />
-                <div className="text-[11px] font-black">{e.ext}</div>
-                <div className="text-[10px] text-slate-400">{e.role}</div>
+                <Mic size={13} className="mx-auto text-primary mb-1" />
+                <div className="text-[11px] font-black text-(--landing-text-dark)">{e.ext}</div>
+                <div className="text-[10px] text-slate-500">{e.role}</div>
               </motion.div>
             ))}
           </div>
@@ -540,22 +558,28 @@ const ProductVisualizer: React.FC<ProductVisualizerProps> = ({ slug }) => {
 
   // ctwa (Click-to-WhatsApp Ads)
   return (
-    <div className="rounded-3xl bg-(--landing-theme-dark) text-white p-5 sm:p-6 border border-primary/30 shadow-2xl space-y-4">
+    <div
+      style={{
+        background:
+          "radial-gradient(80% 60% at 50% -10%, rgba(5, 150, 105, 0.14) 0%, rgba(255, 255, 255, 0) 70%), linear-gradient(170deg, rgb(236, 253, 245) 0%, rgb(255, 255, 255) 55%, rgb(248, 250, 252) 100%)",
+      }}
+      className="rounded-3xl text-(--landing-text-dark) p-5 sm:p-6 border border-emerald-200/90 shadow-xl space-y-4"
+    >
       <div className="flex items-center justify-between">
-        <span className="text-xs font-bold text-emerald-300 flex items-center gap-1.5">
+        <span className="text-xs font-bold text-primary flex items-center gap-1.5">
           <TrendingUp size={15} /> {locale === "bn" ? "অ্যাড থেকে সরাসরি চ্যাট কনভার্সন" : "AD TO WHATSAPP ATTRIBUTION"}
         </span>
-        <span className="text-xs font-mono bg-emerald-500/20 text-emerald-300 px-2.5 py-0.5 rounded-full">
+        <span className="text-xs font-mono font-bold bg-primary/10 text-primary px-2.5 py-0.5 rounded-full border border-primary/20">
           +148% ROAS
         </span>
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-11 gap-3 items-center">
-        <div className="sm:col-span-5 rounded-2xl bg-(--landing-body-dark) border border-primary/25 p-3.5 space-y-2">
-          <span className="text-[10px] font-bold uppercase text-indigo-300">Sponsored Meta Ad</span>
-          <p className="text-xs font-bold">Winter Comforter Pre-Order</p>
-          <p className="text-[10px] text-slate-400">Ad ID #120254018812</p>
-          <div className="bg-indigo-600 text-center py-1.5 rounded-lg text-[11px] font-bold">
+        <div className="sm:col-span-5 rounded-2xl bg-white border border-emerald-200/80 p-3.5 space-y-2 shadow-2xs">
+          <span className="text-[10px] font-bold uppercase text-indigo-600">Sponsored Meta Ad</span>
+          <p className="text-xs font-bold text-(--landing-text-dark)">Winter Comforter Pre-Order</p>
+          <p className="text-[10px] text-slate-500">Ad ID #120254018812</p>
+          <div className="bg-primary text-white text-center py-1.5 rounded-lg text-[11px] font-bold">
             Send WhatsApp Message
           </div>
         </div>
@@ -565,20 +589,20 @@ const ProductVisualizer: React.FC<ProductVisualizerProps> = ({ slug }) => {
             animate={prefersReducedMotion ? undefined : { x: [0, 4, 0] }}
             transition={{ duration: 1.2, repeat: Infinity }}
           >
-            <ArrowRight size={18} className="text-emerald-400" />
+            <ArrowRight size={18} className="text-primary" />
           </motion.div>
         </div>
 
-        <div className="sm:col-span-5 rounded-2xl bg-emerald-500/15 border border-emerald-500/40 p-3.5 space-y-2">
-          <span className="text-[10px] font-bold uppercase text-emerald-300 flex items-center gap-1">
+        <div className="sm:col-span-5 rounded-2xl bg-emerald-50/90 border border-primary/35 p-3.5 space-y-2 shadow-2xs">
+          <span className="text-[10px] font-bold uppercase text-primary flex items-center gap-1">
             <MessageSquare size={11} /> Instant AI Reply
           </span>
-          <p className="text-xs font-semibold text-white">
+          <p className="text-xs font-semibold text-(--landing-text-dark)">
             {locale === "bn"
               ? "অ্যাডের ছবি + প্রোডাক্ট ডিটেইলস ইনবক্সে সেভ হয়েছে ✓"
               : "Ad photo cached + buyer greeted in <3s ✓"}
           </p>
-          <span className="inline-block text-[10px] font-bold bg-emerald-500 text-white px-2 py-0.5 rounded">
+          <span className="inline-block text-[10px] font-bold bg-primary text-white px-2 py-0.5 rounded">
             {locale === "bn" ? "লিড কোয়ালিফাইড" : "Lead Qualified"}
           </span>
         </div>

@@ -48,7 +48,7 @@ const ShowcaseInner: React.FC<{ slug: ProductSlug }> = ({ slug }) => {
         className="relative py-12 lg:py-20 overflow-hidden"
         style={{
           background:
-            "radial-gradient(ellipse 80% 60% at 50% -10%, rgba(5,150,105,0.12) 0%, rgba(255,255,255,0) 70%), linear-gradient(170deg, #ecfdf5 0%, #ffffff 55%, #f8fafc 100%)",
+            "radial-gradient(80% 60% at 50% -10%, rgba(5, 150, 105, 0.12) 0%, rgba(255, 255, 255, 0) 70%), linear-gradient(170deg, rgb(236, 253, 245) 0%, rgb(255, 255, 255) 55%, rgb(248, 250, 252) 100%)",
         }}
       >
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -222,13 +222,21 @@ const ShowcaseInner: React.FC<{ slug: ProductSlug }> = ({ slug }) => {
       {/* TRANSPARENT PRICING CALLOUT */}
       <section className="py-14 bg-white">
         <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="rounded-3xl bg-(--landing-theme-dark) text-white p-6 sm:p-10 flex flex-col lg:flex-row items-center justify-between gap-6 shadow-xl">
+          <div
+            style={{
+              background:
+                "radial-gradient(80% 60% at 50% -10%, rgba(5, 150, 105, 0.12) 0%, rgba(255, 255, 255, 0) 70%), linear-gradient(170deg, rgb(236, 253, 245) 0%, rgb(255, 255, 255) 55%, rgb(248, 250, 252) 100%)",
+            }}
+            className="rounded-3xl border border-emerald-200/90 text-(--landing-text-dark) p-6 sm:p-10 flex flex-col lg:flex-row items-center justify-between gap-6 shadow-lg shadow-emerald-950/5"
+          >
             <div className="space-y-2 text-center lg:text-left">
-              <span className="inline-flex items-center gap-1.5 text-xs font-bold text-emerald-300">
+              <span className="inline-flex items-center gap-1.5 text-xs font-bold text-primary bg-primary/10 px-3 py-1 rounded-full">
                 <Layers size={14} /> {LANDING_COPY.brand.name} • {pick(LANDING_COPY.brand.concernOf)}
               </span>
-              <h3 className="text-xl sm:text-2xl font-black">{pick(spec.pricingTag)}</h3>
-              <p className="text-xs sm:text-sm text-slate-300">
+              <h3 className="text-xl sm:text-2xl font-black text-(--landing-text-dark)">
+                {pick(spec.pricingTag)}
+              </h3>
+              <p className="text-xs sm:text-sm text-slate-600">
                 {locale === "bn"
                   ? "৩-ধাপের স্বচ্ছ প্রাইসিং (Setup + Monthly + Usage) দেখতে অথবা কাস্টম হিসাব করতে প্রাইসিং ক্যালকুলেটরে যান।"
                   : "See our full 3-part transparent pricing breakdown (Setup + Monthly + AI Usage) and build your quote."}
@@ -236,7 +244,7 @@ const ShowcaseInner: React.FC<{ slug: ProductSlug }> = ({ slug }) => {
             </div>
             <Button
               onClick={() => router.push(`${ROUTES.Landing}#pricing`)}
-              className="shrink-0 h-12 px-7 rounded-xl bg-primary hover:bg-(--primary-hover) text-white font-bold text-sm cursor-pointer flex items-center gap-2"
+              className="shrink-0 h-12 px-7 rounded-xl bg-primary hover:bg-(--primary-hover) text-white font-bold text-sm cursor-pointer flex items-center gap-2 shadow-md shadow-primary/20"
             >
               <span>{locale === "bn" ? "সম্পূর্ণ প্রাইসিং দেখুন" : "Open Pricing Calculator"}</span>
               <ArrowRight size={16} />
