@@ -5,6 +5,8 @@ import { Button } from "@/src/elements/ui/button";
 import { ArrowRight, CheckCircle2, Sparkles } from "lucide-react";
 import { motion, useReducedMotion } from "motion/react";
 import React from "react";
+import ProductVisualizer from "../product/ProductVisualizer";
+import Iphone3DMockup from "../shared/Iphone3DMockup";
 import Images from "../../shared/Image";
 import { FeaturesProps } from "../../types/landingPage";
 import { useLandingLocale } from "./LandingLocaleContext";
@@ -101,20 +103,32 @@ const Features: React.FC<FeaturesProps> = () => {
                   transition={{ duration: 0.5, delay: 0.08, ease: [0.16, 1, 0.3, 1] }}
                   className={`relative w-full max-w-[560px] mx-auto ${!isEven ? "lg:order-1" : ""}`}
                 >
-                  <motion.div
-                    whileHover={prefersReducedMotion ? undefined : { y: -4 }}
-                    transition={{ type: "spring", stiffness: 300, damping: 24 }}
-                    className="rounded-2xl overflow-hidden border border-slate-200/90 shadow-xl shadow-slate-200/60 bg-slate-50 p-2"
-                  >
-                    <Images
-                      src={feature.image}
-                      alt={pick(feature.title)}
-                      width={800}
-                      height={600}
-                      className="w-full h-auto object-cover rounded-xl"
-                      unoptimized
-                    />
-                  </motion.div>
+                  {feature.image?.includes("feature-ai-voice") ? (
+                    <Iphone3DMockup badgeText="SIP / PBX">
+                      <ProductVisualizer slug="ai_calling" inPhone />
+                    </Iphone3DMockup>
+                  ) : (
+                    <div style={{ perspective: "1200px" }}>
+                      <motion.div
+                        whileHover={
+                          prefersReducedMotion
+                            ? undefined
+                            : { y: -6, rotateY: isEven ? -4 : 4, rotateX: 2 }
+                        }
+                        transition={{ type: "spring", stiffness: 260, damping: 22 }}
+                        className="relative rounded-2xl overflow-hidden border border-emerald-200/80 shadow-xl shadow-emerald-950/10 bg-white p-2"
+                      >
+                        <Images
+                          src={feature.image}
+                          alt={pick(feature.title)}
+                          width={800}
+                          height={600}
+                          className="w-full h-auto object-cover rounded-xl"
+                          unoptimized
+                        />
+                      </motion.div>
+                    </div>
+                  )}
                 </motion.div>
               </div>
             );

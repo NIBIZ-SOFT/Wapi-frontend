@@ -2,6 +2,7 @@
 
 import { ProductSlug } from "@/src/data/productVisualData";
 import {
+  ArrowDown,
   ArrowRight,
   Bot,
   Calendar,
@@ -27,9 +28,10 @@ import { useLandingLocale } from "../landing/LandingLocaleContext";
 
 interface ProductVisualizerProps {
   slug: ProductSlug;
+  inPhone?: boolean;
 }
 
-const ProductVisualizer: React.FC<ProductVisualizerProps> = ({ slug }) => {
+const ProductVisualizer: React.FC<ProductVisualizerProps> = ({ slug, inPhone = false }) => {
   const prefersReducedMotion = useReducedMotion();
   const { locale } = useLandingLocale();
   const [tick, setTick] = useState(0);
@@ -41,6 +43,17 @@ const ProductVisualizer: React.FC<ProductVisualizerProps> = ({ slug }) => {
     return () => clearInterval(interval);
   }, []);
 
+  const surfaceClass = inPhone
+    ? "relative text-(--landing-text-dark) py-1"
+    : "relative rounded-3xl text-(--landing-text-dark) p-5 sm:p-6 border border-emerald-200/90 shadow-xl overflow-hidden";
+
+  const surfaceStyle = inPhone
+    ? undefined
+    : {
+        background:
+          "radial-gradient(80% 60% at 50% -10%, rgba(5, 150, 105, 0.14) 0%, rgba(255, 255, 255, 0) 70%), linear-gradient(170deg, rgb(236, 253, 245) 0%, rgb(255, 255, 255) 55%, rgb(248, 250, 252) 100%)",
+      };
+
   if (slug === "broadcast_bulk_messages") {
     const counts = [2480, 4960, 7840, 10250];
     const currentSent = counts[tick];
@@ -51,27 +64,21 @@ const ProductVisualizer: React.FC<ProductVisualizerProps> = ({ slug }) => {
     ];
 
     return (
-      <div
-        style={{
-          background:
-            "radial-gradient(80% 60% at 50% -10%, rgba(5, 150, 105, 0.14) 0%, rgba(255, 255, 255, 0) 70%), linear-gradient(170deg, rgb(236, 253, 245) 0%, rgb(255, 255, 255) 55%, rgb(248, 250, 252) 100%)",
-        }}
-        className="relative rounded-3xl text-(--landing-text-dark) p-5 sm:p-6 border border-emerald-200/90 shadow-xl overflow-hidden"
-      >
-        <div className="flex items-center justify-between mb-5">
-          <div className="flex items-center gap-2">
-            <span className="w-2.5 h-2.5 rounded-full bg-primary animate-pulse" />
-            <span className="text-xs font-bold tracking-wide text-primary uppercase">
+      <div style={surfaceStyle} className={surfaceClass}>
+        <div className="flex items-center justify-between gap-2 mb-3.5">
+          <div className="flex items-center gap-1.5 min-w-0">
+            <span className="w-2 h-2 rounded-full bg-primary animate-pulse shrink-0" />
+            <span className="text-[11px] font-bold tracking-wide text-primary uppercase truncate">
               {locale === "bn" ? "লাইভ ব্রডকাস্ট ইঞ্জিন" : "LIVE CAMPAIGN DISPATCH"}
             </span>
           </div>
-          <span className="text-xs font-mono bg-primary/10 text-primary border border-primary/20 px-2.5 py-1 rounded-full font-bold">
-            Official Meta API
+          <span className="text-[10px] font-mono bg-primary/10 text-primary border border-primary/20 px-2 py-0.5 rounded-full font-bold shrink-0">
+            Meta API
           </span>
         </div>
 
         {/* Source Template Card */}
-        <div className="rounded-2xl bg-white/95 border border-emerald-200/80 p-4 mb-5 shadow-2xs">
+        <div className="rounded-2xl bg-white/95 border border-emerald-200/80 p-3.5 mb-3.5 shadow-2xs">
           <div className="flex items-center gap-2.5 mb-2">
             <div className="w-8 h-8 rounded-lg bg-primary/10 text-primary flex items-center justify-center">
               <Megaphone size={16} />
@@ -153,26 +160,26 @@ const ProductVisualizer: React.FC<ProductVisualizerProps> = ({ slug }) => {
     const activeChannel = tick % 3;
     const agents = ["Sara (Care)", "Tariq (Sales)", "AI Fallback"];
     return (
-      <div className="rounded-3xl bg-white p-5 sm:p-6 border border-slate-200 shadow-2xl space-y-4">
-        <div className="flex items-center justify-between border-b border-slate-100 pb-3.5">
-          <div className="flex items-center gap-2">
-            <Users size={16} className="text-primary" />
-            <span className="text-xs font-black text-(--landing-text-dark) uppercase">
+      <div style={surfaceStyle} className={`${surfaceClass} space-y-3`}>
+        <div className="flex items-center justify-between border-b border-emerald-100 pb-2.5">
+          <div className="flex items-center gap-1.5">
+            <Users size={15} className="text-primary" />
+            <span className="text-[11px] font-black text-(--landing-text-dark) uppercase">
               {locale === "bn" ? "ইউনিফাইড টিম ইনবক্স" : "SHARED TEAM INBOX"}
             </span>
           </div>
-          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 text-[11px] font-bold">
-            <PhoneCall size={12} /> SIP (100)
+          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 text-[10px] font-bold border border-emerald-200/70">
+            <PhoneCall size={11} /> SIP (100)
           </span>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-12 gap-3">
+        <div className={inPhone ? "space-y-2.5" : "grid grid-cols-1 sm:grid-cols-12 gap-3"}>
           {/* Left Queue */}
-          <div className="sm:col-span-5 space-y-2">
+          <div className={inPhone ? "grid grid-cols-3 gap-1.5" : "sm:col-span-5 space-y-2"}>
             {[
-              { name: "Rsm Monaem", tag: "WhatsApp", preview: "Casual blazer price?" },
-              { name: "Nadia Karim", tag: "CTWA Ad", preview: "Pre-order details" },
-              { name: "Imran Hossain", tag: "Instagram", preview: "Delivery to Dhaka?" },
+              { name: "Rsm Monaem", tag: "WA", preview: "Casual blazer?" },
+              { name: "Nadia Karim", tag: "Ad", preview: "Pre-order info" },
+              { name: "Imran H.", tag: "IG", preview: "Dhaka delivery?" },
             ].map((item, i) => (
               <motion.div
                 key={i}
@@ -181,23 +188,29 @@ const ProductVisualizer: React.FC<ProductVisualizerProps> = ({ slug }) => {
                     ? undefined
                     : { scale: activeChannel === i ? 1.02 : 1 }
                 }
-                className={`rounded-xl p-2.5 border transition-colors ${
+                className={`rounded-xl p-2 border transition-colors ${
                   activeChannel === i
-                    ? "bg-emerald-50/80 border-primary/40"
-                    : "bg-slate-50 border-slate-100"
+                    ? "bg-emerald-50/90 border-primary/50"
+                    : "bg-white/90 border-emerald-100"
                 }`}
               >
-                <div className="flex items-center justify-between">
-                  <span className="text-xs font-bold text-(--landing-text-dark)">{item.name}</span>
-                  <span className="text-[10px] font-bold text-primary">{item.tag}</span>
+                <div className="flex items-center justify-between gap-1">
+                  <span className="text-[11px] font-bold text-(--landing-text-dark) truncate">
+                    {item.name}
+                  </span>
+                  <span className="text-[9px] font-bold text-primary shrink-0">{item.tag}</span>
                 </div>
-                <p className="text-[11px] text-slate-500 truncate mt-0.5">{item.preview}</p>
+                <p className="text-[10px] text-slate-500 truncate mt-0.5">{item.preview}</p>
               </motion.div>
             ))}
           </div>
 
           {/* Right Active Conversation */}
-          <div className="sm:col-span-7 rounded-2xl bg-slate-50 border border-slate-200/80 p-3.5 flex flex-col justify-between space-y-3">
+          <div
+            className={`${
+              inPhone ? "" : "sm:col-span-7"
+            } rounded-2xl bg-white/95 border border-emerald-200/80 p-3 flex flex-col justify-between space-y-2.5 shadow-2xs`}
+          >
             <div className="flex items-center justify-between">
               <span className="text-[11px] font-bold text-slate-600 flex items-center gap-1">
                 <UserCheck size={13} className="text-primary" />
@@ -246,21 +259,15 @@ const ProductVisualizer: React.FC<ProductVisualizerProps> = ({ slug }) => {
       { id: 3, title: locale === "bn" ? "CRM সেভ / হিউম্যান ট্রান্সফার" : "Save Order / Human Handover", sub: "Pipeline + Live Agent" },
     ];
     return (
-      <div
-        style={{
-          background:
-            "radial-gradient(80% 60% at 50% -10%, rgba(5, 150, 105, 0.14) 0%, rgba(255, 255, 255, 0) 70%), linear-gradient(170deg, rgb(236, 253, 245) 0%, rgb(255, 255, 255) 55%, rgb(248, 250, 252) 100%)",
-        }}
-        className="rounded-3xl text-(--landing-text-dark) p-5 sm:p-6 border border-emerald-200/90 shadow-xl space-y-3"
-      >
-        <div className="flex items-center justify-between mb-2">
-          <span className="text-xs font-bold text-primary flex items-center gap-1.5">
-            <Bot size={15} /> {locale === "bn" ? "লাইভ অটোমেশন ফ্লো সিমুলেশন" : "LIVE VISUAL BOT FLOW"}
+      <div style={surfaceStyle} className={`${surfaceClass} space-y-2.5`}>
+        <div className="flex items-center justify-between mb-1">
+          <span className="text-[11px] font-bold text-primary flex items-center gap-1.5">
+            <Bot size={14} /> {locale === "bn" ? "লাইভ অটোমেশন ফ্লো" : "LIVE VISUAL BOT FLOW"}
           </span>
-          <span className="text-[11px] font-mono font-bold text-slate-500">Step {tick + 1}/4</span>
+          <span className="text-[10px] font-mono font-bold text-slate-500">Step {tick + 1}/4</span>
         </div>
 
-        <div className="space-y-2.5">
+        <div className="space-y-1.5">
           {nodes.map((node, idx) => {
             const isActive = tick === idx;
             return (
@@ -274,7 +281,7 @@ const ProductVisualizer: React.FC<ProductVisualizerProps> = ({ slug }) => {
                           borderColor: isActive ? "rgba(5,150,105,0.8)" : "rgba(167,243,208,0.7)",
                         }
                   }
-                  className={`rounded-xl border px-4 py-3 flex items-center justify-between transition-colors shadow-2xs ${
+                  className={`rounded-xl border px-3 py-2.5 flex items-center justify-between transition-colors shadow-2xs ${
                     isActive ? "bg-emerald-50/90" : "bg-white/95"
                   }`}
                 >
@@ -319,13 +326,7 @@ const ProductVisualizer: React.FC<ProductVisualizerProps> = ({ slug }) => {
       { ext: "Ext 103", role: "PM" },
     ];
     return (
-      <div
-        style={{
-          background:
-            "radial-gradient(80% 60% at 50% -10%, rgba(5, 150, 105, 0.14) 0%, rgba(255, 255, 255, 0) 70%), linear-gradient(170deg, rgb(236, 253, 245) 0%, rgb(255, 255, 255) 55%, rgb(248, 250, 252) 100%)",
-        }}
-        className="rounded-3xl text-(--landing-text-dark) p-5 sm:p-6 border border-emerald-200/90 shadow-xl space-y-5"
-      >
+      <div style={surfaceStyle} className={`${surfaceClass} space-y-3.5`}>
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
             <span className="w-2.5 h-2.5 rounded-full bg-primary animate-pulse" />
@@ -333,22 +334,22 @@ const ProductVisualizer: React.FC<ProductVisualizerProps> = ({ slug }) => {
               Gemini Live Audio • SIP / PBX
             </span>
           </div>
-          <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-red-50 text-red-600 text-[10px] font-bold border border-red-200">
+          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-red-50 text-red-600 text-[10px] font-bold border border-red-200">
             <span className="w-1.5 h-1.5 rounded-full bg-red-500 animate-pulse" /> REC
           </span>
         </div>
 
         {/* Equalizer Wave */}
-        <div className="rounded-2xl bg-white/95 border border-emerald-200/80 p-4 flex flex-col items-center space-y-3 shadow-2xs">
+        <div className="rounded-2xl bg-white/95 border border-emerald-200/80 p-3.5 flex flex-col items-center space-y-2.5 shadow-2xs">
           <div className="flex items-center gap-2 text-xs font-bold text-(--landing-text-dark) text-center">
-            <Headphones size={16} className="text-primary shrink-0" />
+            <Headphones size={15} className="text-primary shrink-0" />
             <span>
               {locale === "bn"
                 ? '"জি স্যার, ভালোকিছু থেকে বলছি — WhatsApp চেক করুন"'
                 : '"Live AI Answering + Pushing Product Card to WhatsApp"'}
             </span>
           </div>
-          <div className="flex items-center justify-center gap-1.5 h-12">
+          <div className="flex items-center justify-center gap-1.5 h-11">
             {bars.map((h, i) => (
               <motion.span
                 key={i}
@@ -372,10 +373,10 @@ const ProductVisualizer: React.FC<ProductVisualizerProps> = ({ slug }) => {
 
         {/* Extension Router Strip */}
         <div>
-          <p className="text-[11px] font-bold text-slate-500 uppercase mb-2">
+          <p className="text-[10px] font-bold text-slate-500 uppercase mb-1.5">
             {locale === "bn" ? "লাইভ এক্সটেনশন রাউটিং" : "Live Extension Transfer"}
           </p>
-          <div className="grid grid-cols-4 gap-2">
+          <div className={inPhone ? "grid grid-cols-2 gap-2" : "grid grid-cols-4 gap-2"}>
             {exts.map((e, i) => (
               <motion.div
                 key={e.ext}
@@ -410,13 +411,13 @@ const ProductVisualizer: React.FC<ProductVisualizerProps> = ({ slug }) => {
     ];
     const activeProd = products[tick % products.length];
     return (
-      <div className="rounded-3xl bg-white p-5 sm:p-6 border border-slate-200 shadow-2xl space-y-4">
-        <div className="flex items-center justify-between border-b border-slate-100 pb-3">
-          <span className="text-xs font-black text-(--landing-text-dark) flex items-center gap-2">
-            <ShoppingBag size={16} className="text-primary" />
+      <div style={surfaceStyle} className={`${surfaceClass} space-y-3`}>
+        <div className="flex items-center justify-between border-b border-emerald-100 pb-2.5">
+          <span className="text-[11px] font-black text-(--landing-text-dark) flex items-center gap-1.5">
+            <ShoppingBag size={15} className="text-primary" />
             {locale === "bn" ? "WhatsApp ক্যাটালগ প্রিভিউ" : "WHATSAPP STOREFRONT CARD"}
           </span>
-          <span className="text-[11px] font-bold text-emerald-700 bg-emerald-50 px-2.5 py-0.5 rounded-full">
+          <span className="text-[10px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-full">
             In Stock
           </span>
         </div>
@@ -424,11 +425,11 @@ const ProductVisualizer: React.FC<ProductVisualizerProps> = ({ slug }) => {
         <AnimatePresence mode="wait">
           <motion.div
             key={activeProd.name}
-            initial={prefersReducedMotion ? false : { opacity: 0, x: 16 }}
+            initial={prefersReducedMotion ? false : { opacity: 0, x: 14 }}
             animate={{ opacity: 1, x: 0 }}
-            exit={{ opacity: 0, x: -16 }}
+            exit={{ opacity: 0, x: -14 }}
             transition={{ duration: 0.25 }}
-            className="rounded-2xl bg-emerald-50/60 border border-emerald-100 p-4 space-y-3"
+            className="rounded-2xl bg-white/95 border border-emerald-200/80 p-3.5 space-y-3 shadow-2xs"
           >
             <div className="flex items-center justify-between">
               <div>
@@ -469,13 +470,13 @@ const ProductVisualizer: React.FC<ProductVisualizerProps> = ({ slug }) => {
   if (slug === "appointment_booking") {
     const slots = ["10:30 AM", "12:00 PM", "03:00 PM", "05:30 PM"];
     return (
-      <div className="rounded-3xl bg-white p-5 sm:p-6 border border-slate-200 shadow-2xl space-y-4">
-        <div className="flex items-center justify-between border-b border-slate-100 pb-3">
-          <span className="text-xs font-black text-(--landing-text-dark) flex items-center gap-2">
-            <Calendar size={16} className="text-primary" />
+      <div style={surfaceStyle} className={`${surfaceClass} space-y-3`}>
+        <div className="flex items-center justify-between border-b border-emerald-100 pb-2.5">
+          <span className="text-[11px] font-black text-(--landing-text-dark) flex items-center gap-1.5">
+            <Calendar size={15} className="text-primary" />
             {locale === "bn" ? "স্মার্ট অ্যাপয়েন্টমেন্ট স্লট" : "LIVE CALENDAR BOOKING"}
           </span>
-          <span className="text-[11px] font-mono text-slate-500">Asia/Dhaka (UTC+6)</span>
+          <span className="text-[10px] font-mono text-slate-500">UTC+6</span>
         </div>
 
         <div className="grid grid-cols-2 gap-2.5">
@@ -524,10 +525,10 @@ const ProductVisualizer: React.FC<ProductVisualizerProps> = ({ slug }) => {
       { label: locale === "bn" ? "৩. CRM পাইপলাইনে সেভ" : "3. Synced to CRM Deal", val: "Lead #4092 • Qualified ✓" },
     ];
     return (
-      <div className="rounded-3xl bg-white p-5 sm:p-6 border border-slate-200 shadow-2xl space-y-4">
-        <div className="flex items-center justify-between border-b border-slate-100 pb-3">
-          <span className="text-xs font-black text-(--landing-text-dark) flex items-center gap-2">
-            <ClipboardList size={16} className="text-primary" />
+      <div style={surfaceStyle} className={`${surfaceClass} space-y-3`}>
+        <div className="flex items-center justify-between border-b border-emerald-100 pb-2.5">
+          <span className="text-[11px] font-black text-(--landing-text-dark) flex items-center gap-1.5">
+            <ClipboardList size={15} className="text-primary" />
             {locale === "bn" ? "ইন-চ্যাট WhatsApp ফর্ম" : "NATIVE WHATSAPP FORM FLOW"}
           </span>
           <span className="text-[11px] font-bold text-primary">
@@ -558,24 +559,19 @@ const ProductVisualizer: React.FC<ProductVisualizerProps> = ({ slug }) => {
 
   // ctwa (Click-to-WhatsApp Ads)
   return (
-    <div
-      style={{
-        background:
-          "radial-gradient(80% 60% at 50% -10%, rgba(5, 150, 105, 0.14) 0%, rgba(255, 255, 255, 0) 70%), linear-gradient(170deg, rgb(236, 253, 245) 0%, rgb(255, 255, 255) 55%, rgb(248, 250, 252) 100%)",
-      }}
-      className="rounded-3xl text-(--landing-text-dark) p-5 sm:p-6 border border-emerald-200/90 shadow-xl space-y-4"
-    >
-      <div className="flex items-center justify-between">
-        <span className="text-xs font-bold text-primary flex items-center gap-1.5">
-          <TrendingUp size={15} /> {locale === "bn" ? "অ্যাড থেকে সরাসরি চ্যাট কনভার্সন" : "AD TO WHATSAPP ATTRIBUTION"}
+    <div style={surfaceStyle} className={`${surfaceClass} space-y-3`}>
+      <div className="flex items-center justify-between gap-2">
+        <span className="text-[11px] font-bold text-primary flex items-center gap-1.5 truncate">
+          <TrendingUp size={14} className="shrink-0" />{" "}
+          {locale === "bn" ? "অ্যাড থেকে সরাসরি চ্যাট" : "AD TO WHATSAPP"}
         </span>
-        <span className="text-xs font-mono font-bold bg-primary/10 text-primary px-2.5 py-0.5 rounded-full border border-primary/20">
+        <span className="text-[10px] font-mono font-bold bg-primary/10 text-primary px-2 py-0.5 rounded-full border border-primary/20 shrink-0">
           +148% ROAS
         </span>
       </div>
 
-      <div className="grid grid-cols-1 sm:grid-cols-11 gap-3 items-center">
-        <div className="sm:col-span-5 rounded-2xl bg-white border border-emerald-200/80 p-3.5 space-y-2 shadow-2xs">
+      <div className={inPhone ? "space-y-2.5" : "grid grid-cols-1 sm:grid-cols-11 gap-3 items-center"}>
+        <div className={`${inPhone ? "" : "sm:col-span-5"} rounded-2xl bg-white border border-emerald-200/80 p-3 space-y-1.5 shadow-2xs`}>
           <span className="text-[10px] font-bold uppercase text-indigo-600">Sponsored Meta Ad</span>
           <p className="text-xs font-bold text-(--landing-text-dark)">Winter Comforter Pre-Order</p>
           <p className="text-[10px] text-slate-500">Ad ID #120254018812</p>
@@ -584,16 +580,25 @@ const ProductVisualizer: React.FC<ProductVisualizerProps> = ({ slug }) => {
           </div>
         </div>
 
-        <div className="sm:col-span-1 flex justify-center">
-          <motion.div
-            animate={prefersReducedMotion ? undefined : { x: [0, 4, 0] }}
-            transition={{ duration: 1.2, repeat: Infinity }}
-          >
-            <ArrowRight size={18} className="text-primary" />
-          </motion.div>
+        <div className={`${inPhone ? "" : "sm:col-span-1"} flex justify-center`}>
+          {inPhone ? (
+            <motion.div
+              animate={prefersReducedMotion ? undefined : { y: [0, 4, 0] }}
+              transition={{ duration: 1.2, repeat: Infinity }}
+            >
+              <ArrowDown size={18} className="text-primary" />
+            </motion.div>
+          ) : (
+            <motion.div
+              animate={prefersReducedMotion ? undefined : { x: [0, 4, 0] }}
+              transition={{ duration: 1.2, repeat: Infinity }}
+            >
+              <ArrowRight size={18} className="text-primary" />
+            </motion.div>
+          )}
         </div>
 
-        <div className="sm:col-span-5 rounded-2xl bg-emerald-50/90 border border-primary/35 p-3.5 space-y-2 shadow-2xs">
+        <div className={`${inPhone ? "" : "sm:col-span-5"} rounded-2xl bg-emerald-50/90 border border-primary/35 p-3 space-y-1.5 shadow-2xs`}>
           <span className="text-[10px] font-bold uppercase text-primary flex items-center gap-1">
             <MessageSquare size={11} /> Instant AI Reply
           </span>

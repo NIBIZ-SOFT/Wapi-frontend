@@ -12,8 +12,20 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import React, { useState } from "react";
 import { useLandingLocale } from "../landing/LandingLocaleContext";
+import Iphone3DMockup from "../shared/Iphone3DMockup";
 import ProductLayout from "./ProductLayout";
 import ProductVisualizer from "./ProductVisualizer";
+
+const PHONE_BADGE_MAP: Record<ProductSlug, string> = {
+  broadcast_bulk_messages: "Meta API",
+  shared_team_inbox: "Inbox • 100",
+  automation_builder: "AI Flow",
+  ai_calling: "SIP / PBX",
+  catalog: "Catalog",
+  appointment_booking: "Booking",
+  whatsapp_forms: "WA Forms",
+  ctwa: "Meta Ads",
+};
 
 interface ModernProductShowcaseProps {
   slug: ProductSlug;
@@ -113,14 +125,16 @@ const ShowcaseInner: React.FC<{ slug: ProductSlug }> = ({ slug }) => {
               </div>
             </motion.div>
 
-            {/* Right Interactive Live Visualizer */}
+            {/* Right Interactive Live 3D iPhone Visualizer */}
             <motion.div
               initial={prefersReducedMotion ? false : { opacity: 0, scale: 0.96, y: 18 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}
               transition={{ duration: 0.5, delay: 0.1 }}
               className="lg:col-span-6"
             >
-              <ProductVisualizer slug={slug} />
+              <Iphone3DMockup badgeText={PHONE_BADGE_MAP[slug]}>
+                <ProductVisualizer slug={slug} inPhone />
+              </Iphone3DMockup>
             </motion.div>
           </div>
         </div>

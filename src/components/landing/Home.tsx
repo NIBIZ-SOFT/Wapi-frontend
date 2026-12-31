@@ -130,9 +130,14 @@ const Home: React.FC<HomeProps> = ({ data }) => {
               initial={prefersReducedMotion ? false : { opacity: 0, scale: 0.96, y: 20 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}
               transition={{ duration: 0.55, delay: 0.1, ease: [0.16, 1, 0.3, 1] }}
+              style={{ perspective: "1200px" }}
               className="lg:col-span-6 relative"
             >
-              <div className="relative rounded-2xl overflow-hidden border border-emerald-200/70 shadow-2xl shadow-emerald-950/10 bg-white p-2">
+              <motion.div
+                whileHover={prefersReducedMotion ? undefined : { rotateY: -3, rotateX: 2, y: -4 }}
+                transition={{ type: "spring", stiffness: 250, damping: 22 }}
+                className="relative rounded-2xl overflow-hidden border border-emerald-200/70 shadow-2xl shadow-emerald-950/10 bg-white p-2"
+              >
                 <Images
                   src={heroImageSrc}
                   fallbackSrc="/assets/images/landing/hero-command-center.png"
@@ -142,7 +147,7 @@ const Home: React.FC<HomeProps> = ({ data }) => {
                   className="w-full h-auto rounded-xl object-cover"
                   unoptimized
                 />
-              </div>
+              </motion.div>
 
               {/* Floating Live Voice Card */}
               <motion.div
